@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMW Team Bangka Belitung — Official Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #070b14;
+            --bg-secondary: #0d1424;
+            --bg-card: #121b2f;
+            --accent-blue: #2563eb;
+            --accent-cyan: #38bdf8;
+            --accent-gold: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(56, 189, 248, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Background Grid Pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(37, 99, 235, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(37, 99, 235, 0.05) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Navbar */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(7, 11, 20, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1d4ed8, #0f172a);
+            border: 2px solid var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .brand-text {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .brand-text span {
+            color: var(--accent-cyan);
+        }
+
+        nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 5.5rem 5% 4.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            margin-bottom: 1.25rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: clamp(2.8rem, 6vw, 4.75rem);
+            font-weight: 800;
+            line-height: 1.05;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, #38bdf8, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin: 0 auto 2rem;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        .cta-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 1.6rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(37, 99, 235, 0.6);
+        }
+
+        .btn-outline {
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            background: rgba(18, 27, 47, 0.6);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Section Common */
+        section {
+            padding: 4.5rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 2.5rem;
+            border-left: 4px solid var(--accent-cyan);
+            padding-left: 1rem;
+        }
+
+        .section-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .section-title {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Roster / Athlete Grid */
+        .athlete-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.75rem;
+        }
+
+        .athlete-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .athlete-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .athlete-photo-wrap {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background: #0a101d;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .athlete-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        .athlete-card:hover .athlete-photo-wrap img {
+            transform: scale(1.04);
+        }
+
+        .athlete-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(7, 11, 20, 0.85);
+            border: 1px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .athlete-info {
+            padding: 1.35rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .athlete-name {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+            letter-spacing: 0.4px;
+        }
+
+        .athlete-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .athlete-meta span strong {
+            color: #cbd5e1;
+        }
+
+        .athlete-record {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+
+        .athlete-record-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+            display: block;
+        }
+
+        /* About & Schedule Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .info-card h3 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            padding: 2.5rem 5%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 3rem;
+        }
+
+        footer strong {
+            color: var(--text-main);
+        }
+
+        @media (max-width: 640px) {
+            nav {
+                display: none;
+            }
+            .hero {
+                padding-top: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="brand">
+            <div class="brand-badge">BMW</div>
+            <div class="brand-text">BMW Team <span>Bangka Belitung</span></div>
+        </a>
+        <nav>
+            <a href="#tentang">01. Tentang</a>
+            <a href="#atlet">02. Profil Atlet</a>
+            <a href="#program">03. Program Latihan</a>
+            <a href="#kontak">04. Kontak</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="hero">
+            <span class="hero-tag">Official Martial Arts Club • Kepulauan Bangka Belitung</span>
+            <h1>Disiplin, Mental Juara &amp; <span>Prestasi Bela Diri</span></h1>
+            <p>Wadah pembinaan atlet bela diri berprestasi dari Provinsi Kepulauan Bangka Belitung. Berkomitmen mencetak generasi tangguh di tingkat daerah maupun nasional.</p>
+            <div class="cta-group">
+                <a href="#atlet" class="btn btn-primary">Lihat Profil Atlet</a>
+                <a href="#program" class="btn btn-outline">Jadwal Pembinaan</a>
+            </div>
+        </div>
+
+        <section id="tentang">
+            <div class="section-header">
+                <span class="section-num">01 // PROFIL KLUB</span>
+                <h2 class="section-title">Tentang BMW Team Bangka Belitung</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Pembinaan Terstruktur</h3>
+                    <p>Program latihan fisik, teknik, taktik, dan mental bertanding yang dirancang bertahap sesuai kategori usia serta kelas pertandingan atlet.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Karakter &amp; Sportivitas</h3>
+                    <p>Menjunjung tinggi nilai kehormatan, disiplin berlatih, serta sportivitas tinggi di dalam maupun di luar gelanggang pertandingan.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Target Prestasi</h3>
+                    <p>Mempersiapkan atlet-atlet terbaik Bangka Belitung untuk bersaing secara kompetitif di kejuaraan tingkat provinsi, nasional, hingga kejuaraan terbuka.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="atlet">
+            <div class="section-header">
+                <span class="section-num">02 // ROSTER RESMI</span>
+                <h2 class="section-title">Profil Atlet BMW Team</h2>
+            </div>
+
+            <div class="athlete-grid">
+                <!-- Atlet 1: Ari Al Ihsan -->
+                <article class="athlete-card">
+                    <div class="athlete-photo-wrap">
+                        <span class="athlete-badge">Atlet Putra</span>
+                        <img src="ari-alihsan_jpg.png" alt="Ari Al Ihsan - BMW Team Bangka Belitung" loading="lazy">
+                    </div>
+                    <div class="athlete-info">
+                        <div>
+                            <h3 class="athlete-name">Ari Al Ihsan</h3>
+                            <div class="athlete-meta">
+                                <span><strong>Kontingen:</strong> BMW Team Bangka Belitung</span>
+                                <span><strong>Kategori:</strong> Tanding / Prestasi</span>
+                            </div>
+                        </div>
+                        <div class="athlete-record">
+                            <span class="athlete-record-title">Status &amp; Rekam Jejak</span>
+                            Atlet aktif binaan BMW Team Bangka Belitung dengan catatan prestasi kejuaraan resmi.
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Atlet 2: Evano Adhitama Keanu -->
+                <article class="athlete-card">
+                    <div class="athlete-photo-wrap">
+                        <span class="athlete-badge">Atlet Putra</span>
+                        <img src="evano-keanu_jpg.jpg" alt="Evano Adhitama Keanu - BMW Team Bangka Belitung" loading="lazy">
+                    </div>
+                    <div class="athlete-info">
+                        <div>
+                            <h3 class="athlete-name">Evano Adhitama Keanu</h3>
+                            <div class="athlete-meta">
+                                <span><strong>Kontingen:</strong> BMW Team Bangka Belitung</span>
+                                <span><strong>Kategori:</strong> Tanding / Prestasi</span>
+                            </div>
+                        </div>
+                        <div class="athlete-record">
+                            <span class="athlete-record-title">Status &amp; Rekam Jejak</span>
+                            Atlet aktif binaan BMW Team Bangka Belitung dengan catatan prestasi kejuaraan resmi.
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Atlet 3: Haryo Gumilang -->
+                <article class="athlete-card">
+                    <div class="athlete-photo-wrap">
+                        <span class="athlete-badge">Atlet Putra</span>
+                        <img src="haryo-gumilang.jpg" alt="Haryo Gumilang - BMW Team Bangka Belitung" loading="lazy">
+                    </div>
+                    <div class="athlete-info">
+                        <div>
+                            <h3 class="athlete-name">Haryo Gumilang</h3>
+                            <div class="athlete-meta">
+                                <span><strong>Kontingen:</strong> BMW Team Bangka Belitung</span>
+                                <span><strong>Kategori:</strong> — (Menunggu Pembaruan)</span>
+                            </div>
+                        </div>
+                        <div class="athlete-record">
+                            <span class="athlete-record-title">Status Atlet</span>
+                            Atlet binaan resmi BMW Team Bangka Belitung. Data kelas pertandingan segera diperbarui.
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Atlet 4: Riski Fauzan -->
+                <article class="athlete-card">
+                    <div class="athlete-photo-wrap">
+                        <span class="athlete-badge">Atlet Putra</span>
+                        <img src="riski-fauzan_jpg.jpg" alt="Riski Fauzan - BMW Team Bangka Belitung" loading="lazy">
+                    </div>
+                    <div class="athlete-info">
+                        <div>
+                            <h3 class="athlete-name">Riski Fauzan</h3>
+                            <div class="athlete-meta">
+                                <span><strong>Kontingen:</strong> BMW Team Bangka Belitung</span>
+                                <span><strong>Kategori:</strong> — (Menunggu Pembaruan)</span>
+                            </div>
+                        </div>
+                        <div class="athlete-record">
+                            <span class="athlete-record-title">Status Atlet</span>
+                            Atlet binaan resmi BMW Team Bangka Belitung. Data kelas pertandingan segera diperbarui.
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="program">
+            <div class="section-header">
+                <span class="section-num">03 // AGENDA &amp; PEMBINAAN</span>
+                <h2 class="section-title">Fokus Latihan Tim</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>Kondisi Fisik &amp; Daya Tahan</h3>
+                    <p>Latihan kelincahan, kecepatan reaksi, kekuatan otot inti, dan ketahanan kardiovaskular untuk performa maksimal sepanjang babak.</p>
+                </div>
+                <div class="info-card">
+                    <h3>Teknik &amp; Strategi Tanding</h3>
+                    <p>Penguasaan serangan efektif, antisipasi bantingan, pertahanan solid, serta manajemen poin sesuai regulasi pertandingan terbaru.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="kontak">
+        <p><strong>BMW Team Bangka Belitung</strong> — Kepulauan Bangka Belitung, Indonesia</p>
+        <p style="margin-top: 0.4rem; font-size: 0.8rem;">&copy; 2026 BMW Team Bangka Belitung. Seluruh hak cipta dilindungi.</p>
+    </footer>
+
+</body>
+</html>
