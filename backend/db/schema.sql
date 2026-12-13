@@ -82,3 +82,7 @@ CREATE TABLE IF NOT EXISTS athlete_activation_tokens (
 CREATE INDEX IF NOT EXISTS athlete_activation_tokens_expiry_idx
   ON athlete_activation_tokens(expires_at) WHERE used_at IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS users_username_ci_idx ON users (lower(username));
+
+-- Enforce the rule: one active Admin Cabang account per branch.
+CREATE UNIQUE INDEX IF NOT EXISTS one_branch_admin_per_branch_idx
+  ON users(branch_id) WHERE role = 'BRANCH' AND is_active = TRUE;
