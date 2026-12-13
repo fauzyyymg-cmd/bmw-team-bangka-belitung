@@ -91,7 +91,7 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  }else item{Panel("Status iuran pribadi","Tagihan dan riwayat pribadi akan dimuat setelah akun terhubung ke data anggota.")}
  item{Text("Riwayat iuran",fontWeight=FontWeight.SemiBold,color=N)}
  if(rows.isEmpty())item{Text("Belum ada data iuran tersimpan.",color=M)}
- items(rows,key={it.memberId}){r->Panel(r.memberName,r.branchId+" • "+r.month+"/"+r.year+" • "+(if(r.status==DuesStatus.PAID)"LUNAS" else "BELUM BAYAR")+(r.paymentMethod?.let{" • "+it}?:""))}
+ items(rows,key={it.id}){r->Panel(r.memberName,r.branchId+" • "+r.month+"/"+r.year+" • "+(if(r.status==DuesStatus.PAID)"LUNAS" else "BELUM BAYAR")+(r.paymentMethod?.let{" • "+it}?:""))}
  item{Text("Data disimpan di perangkat. Penetapan iuran pusat, verifikasi pembayaran, dan rekap antar cabang perlu backend.",color=M,fontSize=11.sp)}
  }}
 @Composable private fun Members(role:String){
