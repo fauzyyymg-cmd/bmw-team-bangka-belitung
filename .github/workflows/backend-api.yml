@@ -29,3 +29,5 @@ jobs:
       - run: npm install --ignore-scripts
       - run: node --check src/server.js
       - run: node --check src/create-central-admin.js
+      - run: node --check src/activation.js
+      - run: npm test
