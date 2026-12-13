@@ -33,7 +33,7 @@ function authenticate(req, res, next) {
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   if (!token) return fail(res, 401, "AUTH_REQUIRED", "Silakan masuk terlebih dahulu.");
   try {
-    req.user = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+    req.user = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"], issuer: "bmw-team-api", audience: "bmw-team-app" });
     next();
   } catch {
     return fail(res, 401, "INVALID_TOKEN", "Sesi tidak valid atau sudah kedaluwarsa.");
