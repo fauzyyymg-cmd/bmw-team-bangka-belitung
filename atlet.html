@@ -1230,7 +1230,7 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
     historyBox.innerHTML=history.length?history.map(renderHistory).join(""):"Belum ada data kejuaraan yang diikuti.";
     const achievementBox=document.getElementById("profileAchievements");
     achievementBox.className=achievements.length?"profile-history-list":"profile-empty";
-    achievementBox.innerHTML=achievements.length?renderHistoryByYear(achievements):"Belum ada prestasi kejuaraan yang dicatat.";
+    achievementBox.innerHTML=achievements.length?achievements.map(renderHistory).join(""):"Belum ada prestasi kejuaraan yang dicatat.";
     const medalCount={Emas:0,Perak:0,Perunggu:0};achievements.forEach(item=>{if(Object.prototype.hasOwnProperty.call(medalCount,item.medal))medalCount[item.medal]++;});
     document.querySelector(".profile-medal-grid").innerHTML=[["Emas","🥇"],["Perak","🥈"],["Perunggu","🥉"]].map(([label,icon])=>'<div class="profile-medal"><strong>'+medalCount[label]+'</strong><span>'+icon+' '+label+'</span></div>').join("");
     document.querySelector(".profile-disclaimer").textContent="Rekap medali dihitung dari riwayat prestasi individu yang tercatat.";
