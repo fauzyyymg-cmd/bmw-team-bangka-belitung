@@ -11,7 +11,7 @@ This backend is a first server-side foundation for the native Android app. It is
 
 ## Local setup
 1. Create a PostgreSQL database.
-2. Run the schema: `psql "$DATABASE_URL" -f db/schema.sql`.
+2. For a new database, run the schema: `psql "$DATABASE_URL" -f db/schema.sql`. For an existing database created from the earlier schema, apply the migration: `psql "$DATABASE_URL" -f db/migrations/002_athlete_activation_tokens.sql`.
 3. Copy `.env.example` to `.env`; set a strong random `JWT_SECRET` (at least 32 characters), database URL and allowed CORS origin.
 4. Run `npm install`, then `npm start`.
 
