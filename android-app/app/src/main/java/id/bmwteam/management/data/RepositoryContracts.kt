@@ -3,6 +3,7 @@ package id.bmwteam.management.data
 import id.bmwteam.management.operations.CashEntry
 import id.bmwteam.management.operations.DuesRecord
 import id.bmwteam.management.registration.AthleteApplication
+import id.bmwteam.management.registration.RegistrationAvailability
 import id.bmwteam.management.registration.RegistrationLinkSettings
 
 enum class AccountRole { CENTRAL, BRANCH, COACH, ATHLETE }
