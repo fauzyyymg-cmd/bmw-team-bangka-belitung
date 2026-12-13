@@ -41,3 +41,6 @@ Buka folder `android-app` melalui Android Studio dengan JDK 17, sinkronkan Gradl
 - Dues records include cash/transfer payment method metadata.
 - Added authenticated-session and repository interfaces for future server integration, plus a branch-scope access policy and unit tests.
 - This is durable device-local storage only. It is not the central cloud database and does not synchronize branches or devices. Login remains a demo-only screen. Server-side identity, role enforcement, branch authorization, payment verification, and QR attendance scanning are not yet operational.
+
+- SQLite schema version 2 adds a local member directory for Atlet, Pelatih, and Pengurus, with basic profile fields and active/inactive status.
+- Member directory entries can be created and status-toggled in the local prototype. Branch scoping is not secure until the signed-in branch is supplied by a server-authenticated session.
