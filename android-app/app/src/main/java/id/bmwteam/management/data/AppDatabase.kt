@@ -113,7 +113,7 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, n
         require(record.memberName.isNotBlank() && record.branchId.isNotBlank() && record.amount > 0)
         require(record.month in 1..12)
         val values = ContentValues().apply {
-            put("id", UUID.randomUUID().toString())
+            put("id", record.id)
             put("member_id", record.memberId)
             put("member_name", record.memberName.trim())
             put("branch_id", record.branchId)
@@ -142,6 +142,7 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, n
         val rows = mutableListOf<DuesRecord>()
         cursor.use {
             while (it.moveToNext()) rows += DuesRecord(
+                id = it.getString(it.getColumnIndexOrThrow("id")),
                 memberId = it.getString(it.getColumnIndexOrThrow("member_id")),
                 memberName = it.getString(it.getColumnIndexOrThrow("member_name")),
                 branchId = it.getString(it.getColumnIndexOrThrow("branch_id")),
