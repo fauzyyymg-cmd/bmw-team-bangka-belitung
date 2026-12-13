@@ -179,6 +179,21 @@ body:before{
 @media(min-width:681px){
   #mainNav{display:flex!important;visibility:visible!important;opacity:1!important}
 }
+
+/* PHOTO DOCUMENTATION GALLERY */
+.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.gallery-photo{display:block;position:relative;min-height:190px;aspect-ratio:4/3;overflow:hidden;border:1px solid rgba(224,189,112,.58);background:#101d35;color:#fffdf7;text-decoration:none;isolation:isolate}
+.gallery-photo:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:394px}
+.gallery-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;transition:transform .65s ease,filter .5s ease;filter:saturate(.86)}
+.gallery-photo:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(5,12,24,.92));z-index:0}
+.gallery-photo span{position:absolute;z-index:1;left:17px;right:14px;bottom:16px;display:flex;flex-direction:column;gap:5px}
+.gallery-photo b{font:700 23px 'Barlow Condensed';letter-spacing:.04em;color:#f0d99f}
+.gallery-photo small{font:10px 'Space Mono';letter-spacing:.1em;text-transform:uppercase;color:#fffdf7}
+.gallery-photo:hover img{transform:scale(1.06);filter:saturate(1)}
+.gallery-photo:hover{border-color:#f0d99f;box-shadow:0 14px 35px rgba(0,0,0,.28)}
+@media(max-width:900px){.gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery-photo:first-child{min-height:320px}}
+@media(max-width:680px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-photo{min-height:150px}.gallery-photo:first-child{grid-column:span 2;grid-row:auto;min-height:230px}.gallery-photo span{left:11px;bottom:11px}.gallery-photo b{font-size:19px}.gallery-photo small{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -221,7 +236,20 @@ body:before{
 <div class="achievement"><div class="achievement-panel reveal"><span class="section-tag">Team spirit</span><h3>Berproses.<br>Bertumbuh.<br>Berprestasi.</h3><p>Ruang untuk mendokumentasikan pencapaian atlet dan tim pada kejuaraan resmi, lengkap dengan nama kompetisi, tahun, kategori, dan hasil.</p><div class="note">Daftar prestasi resmi akan ditambahkan setelah data kejuaraan diverifikasi oleh tim.</div></div><div class="about-copy reveal"><h3 style="font-size:34px;color:#171716;margin-bottom:12px">Prestasi adalah hasil dari proses.</h3><p style="color:#5e5b54">Kami ingin setiap pencapaian tercatat dengan baik agar perjalanan para atlet dapat dikenal, diapresiasi, dan menjadi inspirasi bagi generasi berikutnya.</p></div></div>
 </div></section>
 <section id="galeri"><div class="wrap"><div class="section-head reveal"><div><div class="section-tag">06 / Moments</div><h2>Dokumentasi<br>perjalanan tim.</h2></div><p>Galeri latihan, kejuaraan, kebersamaan, dan kegiatan BMW Team Bangka Belitung.</p></div>
-<div class="gallery-grid"><div class="gallery-tile reveal"><div><b>TEAM MOMENTS</b><span>Foto kegiatan dan kebersamaan</span></div></div><div class="gallery-tile reveal"><div><b>TRAINING</b><span>Dokumentasi pembinaan</span></div></div><div class="gallery-tile reveal"><div><b>CHAMPIONSHIP</b><span>Suasana kejuaraan</span></div></div><div class="gallery-tile reveal"><div><b>TEAM SPIRIT</b><span>Perjalanan dan cerita atlet</span></div></div><div class="gallery-tile reveal"><div><b>ACHIEVEMENT</b><span>Momen pencapaian</span></div></div></div>
+<div class="gallery-grid">
+<a class="gallery-photo reveal" href="bbpsc.jpg" target="_blank" rel="noopener"><img src="bbpsc.jpg" alt="Dokumentasi BBPSC" loading="lazy"><span><b>BBPSC</b><small>Dokumentasi kegiatan</small></span></a>
+<a class="gallery-photo reveal" href="bbpsc3.jpg" target="_blank" rel="noopener"><img src="bbpsc3.jpg" alt="Dokumentasi BBPSC" loading="lazy"><span><b>BBPSC</b><small>Momen kegiatan</small></span></a>
+<a class="gallery-photo reveal" href="bbpsc4.jpg" target="_blank" rel="noopener"><img src="bbpsc4.jpg" alt="Dokumentasi BBPSC" loading="lazy"><span><b>BBPSC</b><small>Perjalanan tim</small></span></a>
+<a class="gallery-photo reveal" href="bpsc.jpg" target="_blank" rel="noopener"><img src="bpsc.jpg" alt="Dokumentasi BPSC" loading="lazy"><span><b>BPSC</b><small>Dokumentasi kegiatan</small></span></a>
+<a class="gallery-photo reveal" href="ipsi-cup-bateng.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng.jpg" alt="Dokumentasi IPSI Cup Bateng" loading="lazy"><span><b>IPSI CUP BATENG</b><small>Suasana kejuaraan</small></span></a>
+<a class="gallery-photo reveal" href="ipsi-cup-bateng2.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng2.jpg" alt="Dokumentasi IPSI Cup Bateng" loading="lazy"><span><b>IPSI CUP BATENG</b><small>Momen pertandingan</small></span></a>
+<a class="gallery-photo reveal" href="kejurkot-pkp.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp.jpg" alt="Dokumentasi Kejurkot PKP" loading="lazy"><span><b>KEJURKOT PKP</b><small>Dokumentasi kejuaraan</small></span></a>
+<a class="gallery-photo reveal" href="kejurkot-pkp2.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp2.jpg" alt="Dokumentasi Kejurkot PKP" loading="lazy"><span><b>KEJURKOT PKP</b><small>Momen kegiatan</small></span></a>
+<a class="gallery-photo reveal" href="kejurkot-pkp3.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp3.jpg" alt="Dokumentasi Kejurkot PKP" loading="lazy"><span><b>KEJURKOT PKP</b><small>Perjalanan atlet</small></span></a>
+<a class="gallery-photo reveal" href="smi-cup-babar.jpg" target="_blank" rel="noopener"><img src="smi-cup-babar.jpg" alt="Dokumentasi SMI Cup Babar" loading="lazy"><span><b>SMI CUP BABAR</b><small>Dokumentasi kejuaraan</small></span></a>
+<a class="gallery-photo reveal" href="smibabar.jpg" target="_blank" rel="noopener"><img src="smibabar.jpg" alt="Dokumentasi kegiatan SMI Babar" loading="lazy"><span><b>SMI BABAR</b><small>Momen kegiatan</small></span></a>
+<a class="gallery-photo reveal" href="smp-6-champ.jpg" target="_blank" rel="noopener"><img src="smp-6-champ.jpg" alt="Dokumentasi SMP 6 Championship" loading="lazy"><span><b>SMP 6 CHAMPIONSHIP</b><small>Dokumentasi kegiatan</small></span></a>
+</div>
 </div></section>
 <section class="join" id="kontak"><div class="wrap join-inner"><div><div class="section-tag">07 / Be part of the team</div><h2>Mulai perjalananmu.<br><span>Tumbuh bersama BMW.</span></h2><p>Tertarik mengenal kegiatan dan program pembinaan BMW Team Bangka Belitung? Hubungi pengelola tim untuk memperoleh informasi lebih lanjut.</p></div><a class="btn btn-primary" href="https://www.instagram.com/" target="_blank" rel="noopener">Hubungi melalui Instagram ↗</a></div></section>
 </main>
