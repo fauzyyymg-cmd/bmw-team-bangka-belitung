@@ -691,13 +691,14 @@ a{transition-color:.2s}
 </style>
 
 <style id="bmw-athlete-grid-three-columns">
-/* Tata letak daftar atlet: tiga kartu per baris pada layar lebar */
+/* Tiga kartu atlet pada setiap baris, termasuk tampilan ponsel */
 .athlete-grid{
   grid-template-columns:repeat(3,minmax(0,1fr))!important;
   align-items:start!important;
+  gap:clamp(6px,1.5vw,17px)!important;
 }
 @media(max-width:680px){
-  .athlete-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .athlete-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
 }
 </style>
 </head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
