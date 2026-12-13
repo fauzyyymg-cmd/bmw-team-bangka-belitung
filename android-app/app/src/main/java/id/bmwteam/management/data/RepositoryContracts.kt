@@ -48,6 +48,18 @@ interface DuesRepository {
     suspend fun recordPayment(session: AuthenticatedSession, record: DuesRecord, method: String): RepositoryResult<DuesRecord>
 }
 
+interface MemberRepository {
+    suspend fun listMembers(session: AuthenticatedSession, branchId: String?): RepositoryResult<List<StoredMember>>
+    suspend fun addMember(session: AuthenticatedSession, member: StoredMember): RepositoryResult<StoredMember>
+    suspend fun setMemberActive(session: AuthenticatedSession, memberId: String, active: Boolean): RepositoryResult<Unit>
+}
+
+interface AttendanceRepository {
+    suspend fun listSessions(session: AuthenticatedSession, branchId: String?): RepositoryResult<List<StoredAttendance>>
+    suspend fun createSession(session: AuthenticatedSession, attendance: StoredAttendance): RepositoryResult<StoredAttendance>
+    suspend fun recordCheckIn(session: AuthenticatedSession, qrPayload: String): RepositoryResult<Unit>
+}
+
 interface RegistrationRepository {
     suspend fun submit(application: AthleteApplication): RepositoryResult<AthleteApplication>
     suspend fun approveByBranch(session: AuthenticatedSession, applicationId: String): RepositoryResult<AthleteApplication>
