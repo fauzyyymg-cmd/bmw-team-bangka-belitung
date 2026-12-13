@@ -1042,6 +1042,36 @@ footer{padding:42px 0 25px!important;border-top:1px solid #d0b16b!important;back
 footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!important;display:flex!important;justify-content:space-between!important;gap:15px!important;color:#777!important;font-size:10px!important}
 @media(max-width:900px){.footer-top{grid-template-columns:minmax(0,680px)!important;justify-content:center!important}}
 @media(max-width:680px){.footer-top{grid-template-columns:1fr!important;gap:23px!important}.footer-social-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.footer-social-list a{min-height:44px!important;padding:9px 10px!important;font-size:9px!important}.footer-top,footer .copyright{display:block!important}.footer-social{grid-column:auto!important}.footer-links{margin-top:18px!important}footer .copyright span{display:block!important;margin-top:7px!important}}
+</style><style id="bmw-athlete-profile-portrait-royal-frame">
+/* Bingkai foto profil atlet: sudut membulat, aksen emas bergerak */
+.profile-hero{grid-template-columns:minmax(250px,270px) minmax(0,1fr)!important;gap:30px!important}
+.profile-portrait-frame{
+ position:relative!important;isolation:isolate!important;width:100%!important;max-width:270px!important;
+ aspect-ratio:4/5!important;padding:3px!important;box-sizing:border-box!important;
+ border-radius:19px!important;overflow:hidden!important;background:#203a5a!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.28)!important;
+}
+.profile-portrait-frame:before{
+ content:"";position:absolute;z-index:-1;inset:-55%;
+ background:conic-gradient(from 0deg,transparent 0 24%,#b88d3b 31%,#fff0b3 36%,#d2a84f 42%,transparent 49% 74%,#b88d3b 82%,#fff0b3 87%,transparent 94%);
+ animation:athleteGoldOrbit 4.8s linear infinite;
+}
+.profile-portrait-frame:after{
+ content:"";position:absolute;z-index:-1;inset:3px;border-radius:16px;background:#173d63;
+}
+.profile-portrait{
+ position:relative!important;z-index:1!important;display:block!important;
+ width:100%!important;height:100%!important;aspect-ratio:auto!important;
+ object-fit:contain!important;object-position:center!important;
+ border:0!important;border-radius:15px!important;
+ background:rgba(255,255,255,.07)!important;
+}
+@keyframes athleteGoldOrbit{to{transform:rotate(360deg)}}
+@media(max-width:680px){
+ .profile-hero{grid-template-columns:minmax(0,1fr)!important;gap:19px!important}
+ .profile-portrait-frame{width:min(78%,280px)!important;max-width:280px!important;margin:0 auto!important}
+}
+@media(prefers-reduced-motion:reduce){.profile-portrait-frame:before{animation:none!important}}
 </style></head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
 <div class="athlete-filter-wrap">
@@ -1065,7 +1095,7 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
  <section class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profileName">
   <button class="profile-close" id="profileClose" type="button" aria-label="Tutup profil">×</button>
   <div class="profile-hero">
-   <img class="profile-portrait" id="profilePhoto" src="" alt="">
+   <div class="profile-portrait-frame"><img class="profile-portrait" id="profilePhoto" src="" alt=""></div>
    <div><div class="profile-kicker">BMW Team · Athlete Profile</div><h2 class="profile-title" id="profileName">Profil Atlet</h2><div class="profile-meta" id="profileCategory"></div><div class="profile-meta" id="profileBranch" style="margin-top:7px"></div><div id="profileStatus" style="margin-top:12px"></div></div>
   </div>
   <div class="profile-content">
