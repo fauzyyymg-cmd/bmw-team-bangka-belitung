@@ -33,3 +33,11 @@ Buka folder `android-app` melalui Android Studio dengan JDK 17, sinkronkan Gradl
 - Members: registration hub remains available under the Members tab.
 - Added unit tests for cash calculations, branch scoping, dues arrears, and access rules.
 - IMPORTANT: these screens currently keep data in in-memory Compose state for demonstration. They are not yet connected to central persistence, login/authentication, camera scanning, public registration links, or cross-device synchronization. They must not be treated as production-ready records.
+
+
+## Local persistence and application contracts — latest batch
+- Added an on-device SQLite database for cash transactions, monthly dues records, and attendance sessions.
+- Cash and dues entries reload from SQLite after app restart; attendance sessions and QR payloads are stored locally.
+- Dues records include cash/transfer payment method metadata.
+- Added authenticated-session and repository interfaces for future server integration, plus a branch-scope access policy and unit tests.
+- This is durable device-local storage only. It is not the central cloud database and does not synchronize branches or devices. Login remains a demo-only screen. Server-side identity, role enforcement, branch authorization, payment verification, and QR attendance scanning are not yet operational.
