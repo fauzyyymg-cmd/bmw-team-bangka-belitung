@@ -5,6 +5,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("node:crypto");
 const { Pool } = require("pg");
 const { createActivationToken, hashActivationToken, isValidActivationInput } = require("./activation");
 const { resolveFinanceBranchScope, getDuesStatus, canRecordPayment, isDuesAdjustmentValid } = require("./finance-policy");
@@ -671,6 +672,144 @@ app.patch("/members/:id/status", authenticate, allowRoles("CENTRAL", "BRANCH"), 
   }
 });
 
+
+
+function hashAttendanceToken(token) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+app.get("/attendance/sessions", authenticate, allowRoles("CENTRAL", "BRANCH", "COACH", "ATHLETE"), async (req, res) => {
+  const branchId = req.user.role === "CENTRAL" ? req.query.branchId || null : req.user.branchId;
+  if (req.user.role === "CENTRAL" && branchId && !validUuid(branchId)) {
+    return fail(res, 400, "INVALID_BRANCH", "ID cabang tidak valid.");
+  }
+  const params = [];
+  const where = [];
+  if (branchId) where.push("s.branch_id=$" + (params.push(branchId)));
+  if (req.user.role === "ATHLETE") where.push("s.is_active=TRUE");
+  try {
+    const result = await pool.query(`
+      SELECT s.id, s.branch_id AS "branchId", b.name AS "branchName",
+        s.title, s.is_combined AS "isCombined", s.starts_at AS "startsAt",
+        s.expires_at AS "expiresAt", s.is_active AS "isActive",
+        COUNT(r.id)::int AS "attendanceCount"
+      FROM attendance_sessions s JOIN branches b ON b.id=s.branch_id
+      LEFT JOIN attendance_records r ON r.session_id=s.id
+      ${where.length ? "WHERE " + where.join(" AND ") : ""}
+      GROUP BY s.id, b.name ORDER BY s.starts_at DESC
+    `, params);
+    return res.json({ sessions: result.rows });
+  } catch (error) {
+    console.error("attendance_sessions_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Daftar sesi absensi belum dapat dimuat.");
+  }
+});
+
+app.post("/attendance/sessions", authenticate, allowRoles("CENTRAL", "BRANCH", "COACH"), async (req, res) => {
+  const { branchId: requestedBranchId, title, combined, durationMinutes } = req.body || {};
+  const branchId = req.user.role === "CENTRAL" ? requestedBranchId : req.user.branchId;
+  const duration = durationMinutes ?? 180;
+  if (!validUuid(branchId) || !validText(title, 160) || typeof combined !== "boolean" ||
+      !Number.isInteger(duration) || duration < 1 || duration > 480 ||
+      (combined && req.user.role !== "CENTRAL")) {
+    return fail(res, 400, "INVALID_ATTENDANCE_SESSION", "Data sesi absensi tidak valid atau tidak sesuai hak akses.");
+  }
+  const token = crypto.randomBytes(32).toString("base64url");
+  const tokenHash = hashAttendanceToken(token);
+  try {
+    const result = await pool.query(`
+      INSERT INTO attendance_sessions(branch_id, created_by, title, is_combined, qr_token_hash, expires_at)
+      SELECT b.id, $2, $3, $4, $5, NOW() + ($6 * INTERVAL '1 minute')
+      FROM branches b WHERE b.id=$1 AND b.is_active=TRUE
+      RETURNING id, branch_id AS "branchId", title, is_combined AS "isCombined",
+        starts_at AS "startsAt", expires_at AS "expiresAt"
+    `, [branchId, req.user.sub, title.trim(), combined, tokenHash, duration]);
+    if (!result.rowCount) return fail(res, 400, "INVALID_BRANCH", "Cabang tidak aktif atau tidak ditemukan.");
+    const session = result.rows[0];
+    await pool.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'ATTENDANCE_SESSION_CREATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ sessionId: session.id, branchId, combined })]
+    );
+    return res.status(201).json({
+      session,
+      qrPayload: `BMWATT|${session.id}|${token}`
+    });
+  } catch (error) {
+    console.error("attendance_session_create_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Sesi absensi belum dapat dibuat.");
+  }
+});
+
+app.post("/attendance/check-in", authenticate, allowRoles("ATHLETE"), async (req, res) => {
+  const payload = req.body?.qrPayload;
+  if (typeof payload !== "string" || payload.length > 180 || !payload.startsWith("BMWATT|")) {
+    return fail(res, 400, "INVALID_QR", "QR absensi tidak valid.");
+  }
+  const parts = payload.split("|");
+  if (parts.length !== 3 || !validUuid(parts[1]) || !/^[A-Za-z0-9_-]{40,50}$/.test(parts[2])) {
+    return fail(res, 400, "INVALID_QR", "QR absensi tidak valid.");
+  }
+  const tokenHash = hashAttendanceToken(parts[2]);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const session = await client.query(`
+      SELECT id, branch_id, is_combined FROM attendance_sessions
+      WHERE id=$1 AND qr_token_hash=$2 AND is_active=TRUE
+        AND NOW() BETWEEN starts_at AND expires_at
+      FOR UPDATE
+    `, [parts[1], tokenHash]);
+    const member = await client.query(
+      "SELECT id, branch_id FROM members WHERE user_id=$1 AND is_active=TRUE",
+      [req.user.sub]
+    );
+    if (!session.rowCount || !member.rowCount ||
+        (!session.rows[0].is_combined && String(session.rows[0].branch_id) !== String(member.rows[0].branch_id))) {
+      await client.query("ROLLBACK");
+      return fail(res, 403, "CHECK_IN_NOT_ALLOWED", "QR tidak aktif, kedaluwarsa, atau bukan untuk cabang anggota.");
+    }
+    const inserted = await client.query(`
+      INSERT INTO attendance_records(session_id, member_id)
+      VALUES ($1, $2) ON CONFLICT (session_id, member_id) DO NOTHING
+      RETURNING id, checked_in_at AS "checkedInAt"
+    `, [session.rows[0].id, member.rows[0].id]);
+    if (!inserted.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 409, "ALREADY_CHECKED_IN", "Kehadiran untuk sesi ini sudah tercatat.");
+    }
+    await client.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'ATTENDANCE_CHECKED_IN', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ sessionId: session.rows[0].id, memberId: member.rows[0].id })]
+    );
+    await client.query("COMMIT");
+    return res.status(201).json({ attendance: inserted.rows[0] });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("attendance_checkin_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Absensi belum dapat dicatat.");
+  } finally {
+    client.release();
+  }
+});
+
+app.get("/attendance/me", authenticate, allowRoles("ATHLETE"), async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT r.id, r.checked_in_at AS "checkedInAt", s.id AS "sessionId",
+        s.title, s.starts_at AS "startsAt", b.name AS "branchName",
+        s.is_combined AS "isCombined"
+      FROM attendance_records r
+      JOIN members m ON m.id=r.member_id
+      JOIN attendance_sessions s ON s.id=r.session_id
+      JOIN branches b ON b.id=s.branch_id
+      WHERE m.user_id=$1 ORDER BY r.checked_in_at DESC
+    `, [req.user.sub]);
+    return res.json({ attendance: result.rows });
+  } catch (error) {
+    console.error("attendance_history_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Riwayat absensi belum dapat dimuat.");
+  }
+});
 
 function financeBranchScope(req, requestedBranchId) {
   return resolveFinanceBranchScope(req.user.role, req.user.branchId, requestedBranchId);
