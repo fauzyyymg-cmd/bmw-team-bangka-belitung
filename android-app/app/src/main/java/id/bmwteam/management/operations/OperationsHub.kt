@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.bmwteam.management.data.AppDatabase
 import id.bmwteam.management.data.StoredAttendance
+import id.bmwteam.management.data.StoredMember
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.Dispatchers
@@ -93,7 +94,42 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  items(rows,key={it.memberId}){r->Panel(r.memberName,r.branchId+" • "+r.month+"/"+r.year+" • "+(if(r.status==DuesStatus.PAID)"LUNAS" else "BELUM BAYAR")+(r.paymentMethod?.let{" • "+it}?:""))}
  item{Text("Data disimpan di perangkat. Penetapan iuran pusat, verifikasi pembayaran, dan rekap antar cabang perlu backend.",color=M,fontSize=11.sp)}
  }}
-@Composable private fun Members(role:String){id.bmwteam.management.registration.AthleteRegistrationHub(role)}
+@Composable private fun Members(role:String){
+ val ctx=LocalContext.current;val db=remember(ctx){AppDatabase(ctx.applicationContext)};val scope=rememberCoroutineScope()
+ val manage=role=="CENTRAL"||role=="BRANCH";val rows=remember{mutableStateListOf<StoredMember>()}
+ var name by remember{mutableStateOf("")};var birth by remember{mutableStateOf("")};var phone by remember{mutableStateOf("")};var branch by remember{mutableStateOf("Bangka")};var category by remember{mutableStateOf("ATLET")}
+ LaunchedEffect(db,role){val data=withContext(Dispatchers.IO){if(role=="BRANCH")db.getMembers("Bangka") else db.getMembers()};rows.clear();rows.addAll(data)}
+ LazyColumn(Modifier.fillMaxSize().background(P).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(bottom=20.dp)){
+ item{Text("Anggota",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Direktori anggota tersimpan lokal.",color=M)}
+ if(manage)item{
+ Text("Tambah data anggota",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=N)
+ OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),label={Text("Nama lengkap")},singleLine=true)
+ OutlinedTextField(birth,{birth=it},Modifier.fillMaxWidth(),label={Text("Tanggal lahir")},singleLine=true)
+ OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth(),label={Text("Nomor WhatsApp")},singleLine=true)
+ OutlinedTextField(branch,{branch=it},Modifier.fillMaxWidth(),label={Text("Cabang")},singleLine=true)
+ Text("Kategori anggota",color=M,fontSize=12.sp)
+ Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){FilterChip(category=="ATLET",{category="ATLET"},label={Text("Atlet")});FilterChip(category=="PELATIH",{category="PELATIH"},label={Text("Pelatih")});FilterChip(category=="PENGURUS",{category="PENGURUS"},label={Text("Pengurus")})}
+ Button(onClick={val item=StoredMember(UUID.randomUUID().toString(),name.trim(),birth.trim(),phone.trim(),branch.trim(),category,true,System.currentTimeMillis());scope.launch{withContext(Dispatchers.IO){db.insertMember(item)};rows.add(item);rows.sortBy{it.fullName.lowercase()};name="";birth="";phone=""}},enabled=name.isNotBlank()&&birth.isNotBlank()&&branch.isNotBlank(),modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=N)){Text("SIMPAN ANGGOTA")}
+ Text("Penyimpanan lokal. Penetapan cabang dan hak akses masih harus divalidasi oleh server.",color=M,fontSize=11.sp)
+ }
+ if(!manage)item{Panel(if(role=="COACH")"Akses Pelatih" else "Profil Anggota",if(role=="COACH")"Daftar anggota sesuai cabang penugasan akan tampil setelah akun terhubung." else "Akun anggota hanya dapat melihat profil dan data pribadinya setelah autentikasi tersedia.")}
+ item{Text("Daftar anggota lokal",fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=N)}
+ if(manage&&rows.isEmpty())item{Text("Belum ada anggota tersimpan.",color=M,fontSize=12.sp)}
+ if(manage)items(rows,key={it.id}){m->
+ Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(12.dp),modifier=Modifier.fillMaxWidth()){
+ Column(Modifier.padding(14.dp)){
+ Text(m.fullName,color=N,fontWeight=FontWeight.SemiBold)
+ Text(m.category+" • "+m.branchId,color=M,fontSize=11.sp)
+ Text("Lahir: "+m.birthDate+" • WA: "+m.phone,color=M,fontSize=11.sp)
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+ Text(if(m.active)"AKTIF" else "NONAKTIF",color=if(m.active)Color(0xFF26734D) else Color(0xFF9B3C36),fontWeight=FontWeight.Bold,fontSize=11.sp)
+ TextButton(onClick={scope.launch{withContext(Dispatchers.IO){db.updateMemberStatus(m.id,!m.active)};val idx=rows.indexOfFirst{it.id==m.id};if(idx>=0)rows[idx]=m.copy(active=!m.active)}}){Text(if(m.active)"Nonaktifkan" else "Aktifkan")}
+ }
+ }}
+ }
+ item{id.bmwteam.management.registration.AthleteRegistrationHub(role)}
+ }
+}
 @Composable private fun Panel(title:String,detail:String){Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(15.dp)){Text(title,color=N,fontWeight=FontWeight.SemiBold);Spacer(Modifier.height(5.dp));Text(detail,color=M,fontSize=12.sp,lineHeight=18.sp)}}}
 private fun money(v:Long)="Rp"+"%,d".format(v).replace(',','.')
 private fun makeQr(value:String):Bitmap?=runCatching{val m=QRCodeWriter().encode(value,BarcodeFormat.QR_CODE,600,600);Bitmap.createBitmap(600,600,Bitmap.Config.ARGB_8888).also{b->for(x in 0 until 600)for(y in 0 until 600)b.setPixel(x,y,if(m[x,y])android.graphics.Color.BLACK else android.graphics.Color.WHITE)}}.getOrNull()
