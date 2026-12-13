@@ -21,6 +21,8 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 - `GET /health` — API/database health.
 - `GET /members` — Central sees all branches; Branch Admin and Coach see their own branch; Athlete sees only their linked profile. Optional filters: `branchId`, `category`, `active` (Central only can select a branch).
 - `POST /members` — Central/Branch creates an athlete, coach, or staff profile; Branch Admin branch scope comes from the authenticated token.
+- `PATCH /members/:id` — Central/Branch memperbarui biodata; Admin Cabang tetap dibatasi cabangnya.
+- `GET /members/me` — Atlet/Pelatih mengambil profil yang terhubung dengan akun login.
 - `PATCH /members/:id/status` — Central changes any member status; Branch Admin only within own branch.
 - `GET /branches` — Central Admin sees all branches; Branch Admin sees only its own branch.
 - `POST /branches` — Central Admin creates a branch.
