@@ -19,7 +19,7 @@ section{padding:94px 0}.light-section{background:var(--cream);color:#171716;posi
 .values{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:40px}.value{padding:23px;border:1px solid var(--line);background:#ffffff04}.value b{font:700 25px 'Barlow Condensed';color:var(--gold2);display:block;margin-bottom:7px}.value p{font-size:12px;color:#aaa9a3}
 .athlete-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}.athlete-card{background:#111318;border:1px solid var(--line);overflow:hidden;transition:.3s}.athlete-card:hover{transform:translateY(-7px);border-color:#d7ad58a8;box-shadow:0 20px 45px #0007}.athlete-photo{aspect-ratio:4/5;background:#1a1d23;overflow:hidden;position:relative}.athlete-photo img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;filter:saturate(.86);transition:.5s}.athlete-card:hover .athlete-photo img{transform:scale(1.045);filter:saturate(1)}
 /* Logo cabang: tampilkan file asli tanpa efek hover kartu/foto atlet */
-.athlete-info .athlete-branch-logo,.athlete-card:hover .athlete-branch-logo{transform:none!important;filter:none!important;opacity:1!important;mix-blend-mode:normal!important;}.athlete-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#090a0d99)}.athlete-info{padding:17px;display:flex;flex-direction:column;align-items:stretch;min-height:238px}.athlete-info .athlete-name{font:800 25px/.98 'Barlow Condensed';text-transform:uppercase;letter-spacing:.015em;color:#fffdf7;margin:0 0 13px;min-height:1.96em;display:flex;flex-direction:column;justify-content:flex-start}.athlete-info .athlete-name span{display:block}.athlete-info .athlete-category-list{display:grid;gap:5px;min-height:3.2em;margin-bottom:12px}.athlete-info .athlete-category{display:block;font:700 10px/1.45 'Space Mono',monospace;letter-spacing:.025em;text-transform:uppercase;color:#e0bd70;overflow-wrap:anywhere}.athlete-info .athlete-branch{display:flex;align-items:center;gap:8px;min-height:30px;margin:0 0 10px;font-size:11px;color:#fffdf7}.athlete-info .athlete-status{align-self:flex-end;margin-top:auto;min-height:27px;justify-content:center;font-size:9px;white-space:nowrap}.athlete-info .athlete-profile-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:9px 10px;text-align:center;border:1px solid rgba(224,189,112,.58);color:#f0d99f;font:700 10px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}.athlete-info .athlete-profile-link svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.athlete-photo:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#090a0d99)}.athlete-info{padding:17px;display:flex;flex-direction:column;align-items:stretch;min-height:238px}.athlete-info .athlete-name{font:800 25px/.98 'Barlow Condensed';text-transform:uppercase;letter-spacing:.015em;color:#fffdf7;margin:0 0 13px;min-height:1.96em;display:flex;flex-direction:column;justify-content:flex-start}.athlete-info .athlete-name span{display:block}.athlete-info .athlete-category-list{display:grid;gap:5px;min-height:3.2em;margin-bottom:12px}.athlete-info .athlete-category{display:block;font:700 10px/1.45 'Space Mono',monospace;letter-spacing:.025em;text-transform:uppercase;color:#e0bd70;overflow-wrap:anywhere}.athlete-info .athlete-branch{display:flex;align-items:center;gap:8px;min-height:30px;margin:0 0 10px;font-size:11px;color:#fffdf7}.athlete-info .athlete-status{align-self:flex-end;margin-top:auto;min-height:27px;justify-content:center;font-size:9px;white-space:nowrap}.athlete-info .athlete-profile-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:9px 10px;text-align:center;border:1px solid rgba(224,189,112,.58);color:#f0d99f;font:700 10px 'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase}.athlete-info .athlete-profile-link svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.feature{padding:28px;background:var(--panel);border:1px solid var(--line);min-height:210px;position:relative;overflow:hidden}.feature:after{content:attr(data-num);position:absolute;right:12px;bottom:-34px;font:900 110px 'Barlow Condensed';color:#d7ad580c}.feature .num{font:11px 'Space Mono';color:var(--gold)}.feature h3{font-size:27px;margin:18px 0 8px}.feature p{font-size:13px;color:#aaa;max-width:300px}
 .achievement{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.achievement-panel{padding:38px;background:#12151a;border:1px solid var(--line);position:relative}.achievement-panel h3{font-size:37px;color:var(--gold2);line-height:1}.achievement-panel p{font-size:13px;color:#aaa;margin-top:14px}.note{font-size:11px;color:#888;margin-top:17px;border-left:2px solid var(--gold);padding-left:12px}
 .gallery-grid{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:13px}.gallery-tile{min-height:190px;background:linear-gradient(135deg,#1d2026,#0d0f13);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:25px;position:relative;overflow:hidden}.gallery-tile:first-child{min-height:300px;grid-row:span 2}.gallery-tile b{font:700 25px 'Barlow Condensed';color:var(--gold2);display:block}.gallery-tile span{font-size:10px;color:#999;letter-spacing:.12em;text-transform:uppercase}
@@ -387,11 +387,7 @@ a{transition-color:.2s}
 
 </style>
 <style id="bmw-athlete-branch-logo-style">
-.profile-branch-line{display:flex;align-items:center;gap:9px;min-height:24px}
-.profile-branch-logo{width:38px;height:38px;aspect-ratio:1/1;object-fit:contain;padding:2px;background:transparent;border:1px solid rgba(143,197,244,.5);border-radius:50%;filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
-.profile-branch-logo[hidden]{display:none}
 .athlete-branch{display:flex;align-items:center;gap:8px}
-.athlete-branch-logo-wrap{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(224,189,112,.82);border-radius:50%;background:linear-gradient(135deg,#f4f0e7 0 48%,#102b49 52% 100%);padding:2px;box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.28)}.athlete-branch-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:0;margin:0;border:0;border-radius:0;background:transparent;filter:none!important;-webkit-filter:none!important;opacity:1!important;mix-blend-mode:normal!important;transform:none!important;}
 </style>
 <style id="bmw-athlete-card-compact-spacing">
 .athlete-info{min-height:0!important}
@@ -414,7 +410,7 @@ a{transition-color:.2s}
   <button class="profile-close" id="profileClose" type="button" aria-label="Tutup profil">×</button>
   <div class="profile-hero">
    <img class="profile-portrait" id="profilePhoto" src="" alt="">
-   <div><div class="profile-kicker">BMW Team · Athlete Profile</div><h2 class="profile-title" id="profileName">Profil Atlet</h2><div class="profile-meta" id="profileCategory"></div><div class="profile-branch-line" style="margin-top:7px"><img id="profileBranchLogo" class="profile-branch-logo" alt="" hidden><div class="profile-meta" id="profileBranch"></div></div><div id="profileStatus" style="margin-top:12px"></div></div>
+   <div><div class="profile-kicker">BMW Team · Athlete Profile</div><h2 class="profile-title" id="profileName">Profil Atlet</h2><div class="profile-meta" id="profileCategory"></div><div class="profile-meta" id="profileBranch" style="margin-top:7px"></div><div id="profileStatus" style="margin-top:12px"></div></div>
   </div>
   <div class="profile-content">
    <section class="profile-section"><h3>BIODATA ATLET</h3><div class="profile-data" id="profileBio"></div></section>
@@ -436,11 +432,7 @@ a{transition-color:.2s}
   {name:"Nurhasanah",category:"Kelas Under A Dewasa Putri",branchKey:"BANGKA TENGAH",status:"Non-aktif"}
 
  ];
- const branchLogos={
-  "BANGKA TENGAH":{name:"Bangka Tengah",logo:"logo-bmw-bateng.png?v=20261213-1545"},
-  "BANGKA BARAT":{name:"Bangka Barat",logo:"logo-bmw-babar.png?v=20261213-1545"},
-  "PANGKALPINANG":{name:"Pangkalpinang",logo:"logo-bmw-pkp.png?v=20261213-1545"}
- };
+ const branches={"BANGKA TENGAH":"Bangka Tengah","BANGKA BARAT":"Bangka Barat","PANGKALPINANG":"Pangkalpinang"};
  const modal=document.getElementById("athleteProfileModal");
  if(!modal)return;
  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";};
@@ -461,9 +453,8 @@ a{transition-color:.2s}
    if(name)name.insertAdjacentElement("afterend",categoryList);else info.prepend(categoryList);
    const old=info.querySelector("p");if(old)old.remove();
    const branchLine=document.createElement("div");branchLine.className="athlete-branch";
-   const assignedBranch=branchLogos[r.branchKey||""];
-   if(assignedBranch){const logoWrap=document.createElement("span");logoWrap.className="athlete-branch-logo-wrap";const logo=document.createElement("img");logo.src=assignedBranch.logo;logo.alt="";logo.className="athlete-branch-logo";logoWrap.appendChild(logo);branchLine.appendChild(logoWrap);}
-   const branchText=document.createElement("span");branchText.textContent=assignedBranch?assignedBranch.name:"Belum dilengkapi";branchLine.appendChild(branchText);info.appendChild(branchLine);
+   const branchName=branches[r.branchKey||""]||"Belum dilengkapi";
+   const branchText=document.createElement("span");branchText.textContent=branchName;branchLine.appendChild(branchText);info.appendChild(branchLine);
    const status=document.createElement("span");status.className="athlete-status";status.textContent=r.status;info.appendChild(status);
    const hint=document.createElement("div");hint.className="athlete-profile-link";hint.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.1-5.5 7-5.5s6.3 2 7 5.5"></path></svg><span>Lihat Profil</span>';info.appendChild(hint);
   }
@@ -474,15 +465,11 @@ a{transition-color:.2s}
    document.getElementById("profilePhoto").alt=r.name;
    document.getElementById("profileCategory").textContent=r.category;
    const branchKey=r.branchKey||"";
-   const branch=branchLogos[branchKey]||null;
-   const branchLogo=document.getElementById("profileBranchLogo");
-   branchLogo.hidden=!branch;
-   branchLogo.src=branch?branch.logo:"";
-   branchLogo.alt=branch?"Logo BMW Team "+branch.name:"";
-   document.getElementById("profileBranch").textContent="Cabang: "+(branch?branch.name:"Belum dilengkapi");
+   const branch=branches[branchKey]||"Belum dilengkapi";
+   document.getElementById("profileBranch").textContent="Cabang: "+branch;
    document.getElementById("profileStatus").innerHTML='<span class="athlete-status">'+esc(r.status)+'</span>';
    document.getElementById("profileBio").innerHTML=[
-    ["Nama lengkap",r.name],["Kategori",r.category],["Cabang",branch?branch.name:"Belum dilengkapi"],["Status",r.status]
+    ["Nama lengkap",r.name],["Kategori",r.category],["Cabang",branch],["Status",r.status]
    ].map(([k,v])=>'<div class="profile-field"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("");
    document.getElementById("profileHistory").textContent="Riwayat kejuaraan individu untuk atlet ini belum dicatat.";
    modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
