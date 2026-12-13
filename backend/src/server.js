@@ -5,10 +5,9 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const crypto = require("node:crypto");
 const { Pool } = require("pg");
 const { createActivationToken, hashActivationToken, isValidActivationInput } = require("./activation");
-const { resolveFinanceBranchScope, getDuesStatus, canRecordPayment, isDuesAdjustmentValid } = require("./finance-policy");
+const { resolveFinanceBranchScope, canRecordPayment, isDuesAdjustmentValid } = require("./finance-policy");
 const { createAttendanceToken, hashAttendanceToken, parseAttendanceQr } = require("./attendance-policy");
 
 const app = express();
