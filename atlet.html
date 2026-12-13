@@ -998,7 +998,16 @@ a{transition-color:.2s}
 .athlete-filter-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#18324d;font-size:13px}
 .athlete-filter-panel-head button{border:0;background:transparent;color:#65758a;font-size:22px;cursor:pointer}
 .athlete-filter-panel>label{display:grid;gap:5px;margin:9px 0;color:#42536a;font:700 10px 'DM Sans',sans-serif}
-.athlete-filter-panel select{width:100%;height:36px;padding:6px 9px;border:1px solid #d7deE8;border-radius:5px;background:#f9fafc;color:#18324d;font:500 11px 'DM Sans',sans-serif}
+.athlete-filter-panel select{display:none!important}
+.athlete-picker{position:relative;width:100%}
+.athlete-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:36px;padding:6px 10px;border:1px solid #d7dee8;border-radius:6px;background:#f9fafc;color:#18324d;font:500 11px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.athlete-picker-trigger:after{content:"⌄";color:#a47b2d;font-size:16px}
+.athlete-picker-menu{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;max-height:180px;overflow:auto;padding:4px;background:#fff;border:1px solid #d9dfE8;border-radius:7px;box-shadow:0 8px 22px rgba(18,37,60,.14)}
+.athlete-picker-menu[hidden]{display:none!important}
+.athlete-picker-option{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:34px;padding:7px 9px;border:0;border-radius:4px;background:#fff;color:#35465a;font:500 11px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.athlete-picker-option[aria-selected="true"]{background:#f3eddf;color:#72551e;font-weight:700}
+.athlete-picker-option[aria-selected="true"]:after{content:"✓";color:#a47b2d;font-weight:800}
+.athlete-picker-option:active{background:#edf2f7}
 .athlete-filter-actions{display:flex;justify-content:space-between;gap:8px;margin-top:13px}
 .athlete-filter-actions button{min-height:33px;padding:6px 13px;border:1px solid #c9a85d;border-radius:5px;background:white;color:#18324d;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
 .athlete-filter-actions #applyAthleteFilters{background:#18324d;border-color:#18324d;color:#fff}
@@ -1061,7 +1070,33 @@ a{transition-color:.2s}
  const addOptions=(select,values)=>[...new Set(values)].sort((a,b)=>a.localeCompare(b,"id")).forEach(v=>{if([...select.options].some(o=>o.value===v))return;const o=document.createElement("option");o.value=v;o.textContent=v;select.appendChild(o);});
  addOptions(branchSelect,records.map(r=>branches[r.branchKey]||"Belum dilengkapi"));
  addOptions(ageSelect,records.map(ageOf));
+
  addOptions(categorySelect,records.map(categoryOf));
+ const pickerBindings=[];
+ const buildPicker=(select)=>{
+  const wrap=document.createElement("div");wrap.className="athlete-picker";
+  const trigger=document.createElement("button");trigger.type="button";trigger.className="athlete-picker-trigger";trigger.setAttribute("aria-expanded","false");
+  const menu=document.createElement("div");menu.className="athlete-picker-menu";menu.hidden=true;
+  const sync=()=>{
+   trigger.textContent=select.options[select.selectedIndex]?.text||"Pilih";
+   menu.querySelectorAll("button").forEach(btn=>btn.setAttribute("aria-selected",String(btn.dataset.value===select.value)));
+  };
+  [...select.options].forEach(option=>{
+   const item=document.createElement("button");item.type="button";item.className="athlete-picker-option";item.textContent=option.text;item.dataset.value=option.value;
+   item.addEventListener("click",()=>{select.value=option.value;sync();menu.hidden=true;trigger.setAttribute("aria-expanded","false");});
+   menu.appendChild(item);
+  });
+  trigger.addEventListener("click",()=>{
+   const opening=menu.hidden;
+   document.querySelectorAll(".athlete-picker-menu").forEach(m=>m.hidden=true);
+   document.querySelectorAll(".athlete-picker-trigger").forEach(b=>b.setAttribute("aria-expanded","false"));
+   menu.hidden=!opening;trigger.setAttribute("aria-expanded",String(opening));
+  });
+  wrap.append(trigger,menu);select.insertAdjacentElement("afterend",wrap);sync();
+  pickerBindings.push({select,sync});
+ };
+ [branchSelect,ageSelect,categorySelect].forEach(buildPicker);
+ const syncPickers=()=>pickerBindings.forEach(p=>p.sync());
  const applyFilters=()=>{
   const b=branchSelect.value,a=ageSelect.value,c=categorySelect.value;
   document.querySelectorAll(".athlete-grid>.athlete-card").forEach(card=>{
@@ -1072,6 +1107,7 @@ a{transition-color:.2s}
  const filterPanel=document.getElementById("athleteFilterPanel"),filterTrigger=document.getElementById("openAthleteFilters");
  const activeCount=document.getElementById("filterActiveCount"),activeChips=document.getElementById("athleteActiveChips");
  const closeFilterPanel=()=>{filterPanel.hidden=true;filterTrigger.setAttribute("aria-expanded","false");};
+ document.addEventListener("click",e=>{if(!e.target.closest(".athlete-picker")){document.querySelectorAll(".athlete-picker-menu").forEach(m=>m.hidden=true);document.querySelectorAll(".athlete-picker-trigger").forEach(b=>b.setAttribute("aria-expanded","false"));}});
  const refreshFilterSummary=()=>{
   const selected=[["Cabang",branchSelect],["Usia",ageSelect],["Kategori",categorySelect]].filter(([,el])=>el.value);
   activeCount.textContent=String(selected.length);activeCount.hidden=!selected.length;
@@ -1081,7 +1117,7 @@ a{transition-color:.2s}
  filterTrigger.addEventListener("click",()=>{filterPanel.hidden=!filterPanel.hidden;filterTrigger.setAttribute("aria-expanded",String(!filterPanel.hidden));});
  document.getElementById("closeAthleteFilters").addEventListener("click",closeFilterPanel);
  document.getElementById("applyAthleteFilters").addEventListener("click",applyFiltersNow);
- document.getElementById("resetAthleteFilters").addEventListener("click",()=>{branchSelect.value=ageSelect.value=categorySelect.value="";applyFiltersNow();});
+ document.getElementById("resetAthleteFilters").addEventListener("click",()=>{branchSelect.value=ageSelect.value=categorySelect.value="";syncPickers();applyFiltersNow();});
  document.addEventListener("click",e=>{if(!e.target.closest(".athlete-filter-wrap"))closeFilterPanel();});
 
  const modal=document.getElementById("athleteProfileModal");
