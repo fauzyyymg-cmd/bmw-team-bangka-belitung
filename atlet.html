@@ -415,14 +415,15 @@ a{transition-color:.2s}
 /* ATHLETE PROFILE INTERACTION — only confirmed data is shown */
 (()=>{
  const records=[
-  {name:"Evano Adhitama Keanu",category:"Tanding Under Usia Dini 1 Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"M Fawas Annahari",category:"Tanding D · Remaja Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"Riski Fauzan",category:"Tanding A · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"Haryo Gumilang",category:"Tanding C · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"Ari Al Ihsan",category:"Tanding D · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"Attoriq Akbar",category:"Tanding F · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"M Radhitia Adi Bagaskara",category:"Tanding B · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
-  {name:"Nurhasanah",category:"Tanding A · Dewasa Putri",branch:"Belum dilengkapi",status:"Belum diperbarui"}
+  {name:"Evano Adhitama Keanu",category:"Tanding Under Usia Dini 1 Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"M Fawas Annahari",category:"Tanding D · Remaja Putra",branchKey:"BANGKA BARAT",status:"Aktif"},
+  {name:"Riski Fauzan",category:"Tanding A · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"Haryo Gumilang",category:"Tanding C · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"Ari Al Ihsan",category:"Tanding D · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"Attoriq Akbar",category:"Tanding F · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"M Radhitia Adi Bagaskara",category:"Tanding B · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"Nurhasanah",category:"Tanding A · Dewasa Putri",branchKey:"BANGKA TENGAH",status:"Non-aktif"}
+
  ];
  const branchLogos={
   "BANGKA TENGAH":{name:"Bangka Tengah",logo:"logo-bmw-bateng.png"},
@@ -443,7 +444,7 @@ a{transition-color:.2s}
    const assignedBranch=branchLogos[r.branchKey||""];
    if(assignedBranch){const logo=document.createElement("img");logo.src=assignedBranch.logo;logo.alt="";logo.className="athlete-branch-logo";branchLine.appendChild(logo);}
    const branchText=document.createElement("span");branchText.textContent="Cabang · "+(assignedBranch?assignedBranch.name:"Belum dilengkapi");branchLine.appendChild(branchText);info.appendChild(branchLine);
-   const status=document.createElement("span");status.className="athlete-status";status.textContent="Status belum diperbarui";info.appendChild(status);
+   const status=document.createElement("span");status.className="athlete-status";status.textContent="Status · "+r.status;info.appendChild(status);
    const hint=document.createElement("p");hint.textContent="Tekan untuk melihat profil ↗";hint.style.color="#1768b2";hint.style.fontWeight="700";info.appendChild(hint);
   }
   const open=()=>{
