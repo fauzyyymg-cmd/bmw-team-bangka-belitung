@@ -38,8 +38,9 @@ footer{padding:38px 0 25px;border-top:1px solid var(--line)}.footer-top{display:
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
 /* BANGKA BELITUNG GEOGRAPHIC WATERMARK */
-body:before{content:"";position:fixed;inset:8% 5%;z-index:-2;pointer-events:none;background-image:url("https://commons.wikimedia.org/wiki/Special:FilePath/Bangka_Belitung_blank.svg");background-repeat:no-repeat;background-position:center;background-size:min(72vw,850px) auto;opacity:.085;filter:grayscale(1) contrast(1.15);transform:rotate(-2deg)}
+body:before{content:"";position:fixed;inset:8% 5%;z-index:0;pointer-events:none;background-image:url("https://commons.wikimedia.org/wiki/Special:FilePath/Bangka_Belitung_blank.svg");background-repeat:no-repeat;background-position:center;background-size:min(72vw,850px) auto;opacity:.085;filter:grayscale(1) contrast(1.15);transform:rotate(-2deg)}
 .hero{isolation:isolate}
+header,main,footer{position:relative;z-index:1}
 .athlete-info small{display:block;min-height:2.8em;line-height:1.35;letter-spacing:.075em}
 @media(max-width:680px){body:before{inset:15% -12%;background-size:112vw auto;opacity:.065}}
 /* ROYAL CREAM · NAVY · GOLD — palette refresh */
