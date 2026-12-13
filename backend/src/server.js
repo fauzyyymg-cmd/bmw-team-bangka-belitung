@@ -244,6 +244,12 @@ app.post("/registration/activate", async (req, res) => {
       VALUES ($1, $2, $3, 'ATHLETE', $4, TRUE)
       RETURNING id, username, display_name AS "displayName", role, branch_id AS "branchId"
     `, [username.trim(), passwordHash, activation.full_name, activation.selected_branch_id]);
+    await client.query(
+      `INSERT INTO members(user_id, full_name, birth_date, whatsapp, branch_id, category)
+       SELECT $1, a.full_name, a.birth_date, a.whatsapp, a.selected_branch_id, 'ATHLETE'
+       FROM athlete_applications a WHERE a.id=$2`,
+      [created.rows[0].id, activation.application_id]
+    );
     await client.query("UPDATE athlete_activation_tokens SET used_at=NOW() WHERE id=$1 AND used_at IS NULL", [activation.token_id]);
     await client.query("UPDATE athlete_applications SET activated_user_id=$1 WHERE id=$2 AND activated_user_id IS NULL", [created.rows[0].id, activation.application_id]);
     await client.query(
