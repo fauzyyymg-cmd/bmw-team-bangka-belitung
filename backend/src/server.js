@@ -66,11 +66,15 @@ app.post("/auth/login", async (req, res) => {
   }
   try {
     const result = await pool.query(
-      "SELECT id, username, password_hash, display_name, role, branch_id, is_active FROM users WHERE lower(username)=lower($1) LIMIT 1",
+      `SELECT u.id, u.username, u.password_hash, u.display_name, u.role, u.branch_id, u.is_active,
+        b.is_active AS branch_is_active
+       FROM users u LEFT JOIN branches b ON b.id=u.branch_id
+       WHERE lower(u.username)=lower($1) LIMIT 1`,
       [username.trim()]
     );
     const user = result.rows[0];
-    if (!user || !user.is_active || !(await bcrypt.compare(password, user.password_hash))) {
+    if (!user || !user.is_active || (user.branch_id && user.branch_is_active !== true) ||
+        !(await bcrypt.compare(password, user.password_hash))) {
       return fail(res, 401, "LOGIN_FAILED", "Username atau password salah.");
     }
     const token = jwt.sign(
@@ -122,6 +126,46 @@ app.post("/branches", authenticate, allowRoles("CENTRAL"), async (req, res) => {
     if (error.code === "23505") return fail(res, 409, "BRANCH_CODE_EXISTS", "Kode cabang sudah digunakan.");
     console.error("branch_create_failed", error.message);
     return fail(res, 500, "INTERNAL_ERROR", "Cabang belum dapat dibuat.");
+  }
+});
+
+
+app.patch("/branches/:id", authenticate, allowRoles("CENTRAL"), async (req, res) => {
+  const { name, isActive } = req.body || {};
+  if (!/^[0-9a-f-]{36}$/i.test(req.params.id) ||
+      (name !== undefined && !validText(name, 120)) ||
+      (isActive !== undefined && typeof isActive !== "boolean") ||
+      (name === undefined && isActive === undefined)) {
+    return fail(res, 400, "INVALID_BRANCH_UPDATE", "Perubahan nama atau status cabang tidak valid.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const current = await client.query("SELECT id FROM branches WHERE id=$1 FOR UPDATE", [req.params.id]);
+    if (!current.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 404, "BRANCH_NOT_FOUND", "Cabang tidak ditemukan.");
+    }
+    const updated = await client.query(
+      `UPDATE branches SET name=COALESCE($1, name), is_active=COALESCE($2, is_active)
+       WHERE id=$3 RETURNING id, code, name, is_active AS "isActive"`,
+      [name === undefined ? null : name.trim(), isActive === undefined ? null : isActive, req.params.id]
+    );
+    if (isActive === false) {
+      await client.query("DELETE FROM registration_allowed_branches WHERE branch_id=$1", [req.params.id]);
+    }
+    await client.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'BRANCH_UPDATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ branchId: req.params.id, name: name ?? null, isActive: isActive ?? null })]
+    );
+    await client.query("COMMIT");
+    return res.json(updated.rows[0]);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("branch_update_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Perubahan cabang belum dapat disimpan.");
+  } finally {
+    client.release();
   }
 });
 
