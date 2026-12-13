@@ -23,6 +23,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.bmwteam.management.registration.AthleteRegistrationHub
+import id.bmwteam.management.operations.OperationsHub
 
 private val Navy = Color(0xFF17283F)
 private val Gold = Color(0xFFC7A96B)
@@ -178,10 +179,7 @@ private fun MainShell(
     ) { padding ->
         Box(Modifier.padding(padding)) {
             when (tab) {
-                MainTab.ATTENDANCE -> SimpleSection("Absensi", "Kegiatan, QR Code, tautan absensi, dan riwayat kehadiran.")
-                MainTab.CASH -> SimpleSection("Uang Kas", "Pemasukan, pengeluaran, saldo, dan laporan kas per cabang.")
-                MainTab.DUES -> SimpleSection("Iuran", "Konfigurasi nominal, pembayaran anggota, dan tunggakan.")
-                MainTab.MEMBERS -> AthleteRegistrationHub(role.name)
+                else -> OperationsHub(role.name, tab.title)
             }
         }
     }
