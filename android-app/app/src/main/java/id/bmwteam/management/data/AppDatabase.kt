@@ -145,7 +145,8 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, n
                 year = it.getInt(it.getColumnIndexOrThrow("year")),
                 month = it.getInt(it.getColumnIndexOrThrow("month")),
                 amount = it.getLong(it.getColumnIndexOrThrow("amount")),
-                status = DuesStatus.valueOf(it.getString(it.getColumnIndexOrThrow("status")))
+                status = DuesStatus.valueOf(it.getString(it.getColumnIndexOrThrow("status"))),
+                paymentMethod = it.getString(it.getColumnIndexOrThrow("payment_method"))
             )
         }
         return rows
