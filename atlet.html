@@ -397,7 +397,7 @@ a{transition-color:.2s}
   <button class="profile-close" id="profileClose" type="button" aria-label="Tutup profil">×</button>
   <div class="profile-hero">
    <img class="profile-portrait" id="profilePhoto" src="" alt="">
-   <div><div class="profile-kicker">BMW Team · Athlete Profile</div><h2 class="profile-title" id="profileName">Profil Atlet</h2><div class="profile-meta" id="profileCategory"></div><div class="profile-meta" id="profileBranch" style="margin-top:7px"></div><div id="profileStatus" style="margin-top:12px"></div></div>
+   <div><div class="profile-kicker">BMW Team · Athlete Profile</div><h2 class="profile-title" id="profileName">Profil Atlet</h2><div class="profile-meta" id="profileCategory"></div><div class="profile-branch-line" style="margin-top:7px"><img id="profileBranchLogo" class="profile-branch-logo" alt="" hidden><div class="profile-meta" id="profileBranch"></div></div><div id="profileStatus" style="margin-top:12px"></div></div>
   </div>
   <div class="profile-content">
    <section class="profile-section"><h3>BIODATA ATLET</h3><div class="profile-data" id="profileBio"></div></section>
@@ -418,6 +418,11 @@ a{transition-color:.2s}
   {name:"M Radhitia Adi Bagaskara",category:"Tanding B · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
   {name:"Nurhasanah",category:"Tanding A · Dewasa Putri",branch:"Belum dilengkapi",status:"Belum diperbarui"}
  ];
+ const branchLogos={
+  "BANGKA TENGAH":{name:"Bangka Tengah",logo:"logo-bmw-bateng.png"},
+  "BANGKA BARAT":{name:"Bangka Barat",logo:"logo-bmw-babar.png"},
+  "PANGKALPINANG":{name:"Pangkalpinang",logo:"logo-bmw-pkp.png"}
+ };
  const modal=document.getElementById("athleteProfileModal");
  if(!modal)return;
  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";};
@@ -428,7 +433,10 @@ a{transition-color:.2s}
   const old=card.querySelector(".athlete-info p");if(old)old.remove();
   const info=card.querySelector(".athlete-info");
   if(info){
-   const branch=document.createElement("p");branch.className="athlete-branch";branch.textContent="Cabang · Belum dilengkapi";info.appendChild(branch);
+   const branchLine=document.createElement("p");branchLine.className="athlete-branch";
+   const assignedBranch=branchLogos[r.branchKey||""];
+   if(assignedBranch){const logo=document.createElement("img");logo.src=assignedBranch.logo;logo.alt="";logo.className="athlete-branch-logo";branchLine.appendChild(logo);}
+   const branchText=document.createElement("span");branchText.textContent="Cabang · "+(assignedBranch?assignedBranch.name:"Belum dilengkapi");branchLine.appendChild(branchText);info.appendChild(branchLine);
    const status=document.createElement("span");status.className="athlete-status";status.textContent="Status belum diperbarui";info.appendChild(status);
    const hint=document.createElement("p");hint.textContent="Tekan untuk melihat profil ↗";hint.style.color="#1768b2";hint.style.fontWeight="700";info.appendChild(hint);
   }
@@ -438,7 +446,13 @@ a{transition-color:.2s}
    document.getElementById("profilePhoto").src=img?img.getAttribute("src"):"";
    document.getElementById("profilePhoto").alt=r.name;
    document.getElementById("profileCategory").textContent=r.category;
-   document.getElementById("profileBranch").textContent="Cabang: "+r.branch;
+   const branchKey=r.branchKey||"";
+   const branch=branchLogos[branchKey]||null;
+   const branchLogo=document.getElementById("profileBranchLogo");
+   branchLogo.hidden=!branch;
+   branchLogo.src=branch?branch.logo:"";
+   branchLogo.alt=branch?"Logo BMW Team "+branch.name:"";
+   document.getElementById("profileBranch").textContent="Cabang: "+(branch?branch.name:"Belum dilengkapi");
    document.getElementById("profileStatus").innerHTML='<span class="athlete-status">'+esc(r.status)+'</span>';
    document.getElementById("profileBio").innerHTML=[
     ["Nama lengkap",r.name],["Kategori",r.category],["Cabang","Belum dilengkapi"],["Status","Belum diperbarui"]
