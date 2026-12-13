@@ -350,6 +350,39 @@ a{transition-color:.2s}
     transition:none!important;animation:none!important
   }
 }
+
+/* INTERACTIVE ATHLETE PROFILE */
+.athlete-card{cursor:pointer;position:relative;outline:none}
+.athlete-card:focus-visible{outline:3px solid #65a9e8;outline-offset:4px}
+.athlete-info .athlete-category{display:block;min-height:0;margin-bottom:7px}
+.athlete-info .athlete-branch{display:flex;align-items:center;gap:6px}
+.athlete-info .athlete-status{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 9px;border:1px solid rgba(23,104,178,.22);border-radius:30px;font:10px 'Space Mono',monospace;color:#1768b2}
+.athlete-info .athlete-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#9aa7b5}
+.profile-modal{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:18px;background:rgba(5,15,28,.72);backdrop-filter:blur(9px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s ease}
+.profile-modal.open{opacity:1;visibility:visible}
+.profile-dialog{position:relative;width:min(860px,100%);max-height:min(88vh,900px);overflow:auto;background:#fff;color:#18324d;border:1px solid rgba(101,169,232,.55);border-radius:12px;box-shadow:0 28px 90px rgba(0,0,0,.35);transform:translateY(18px) scale(.985);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.profile-modal.open .profile-dialog{transform:none}
+.profile-close{position:sticky;top:12px;float:right;z-index:3;margin:12px 12px -48px 0;width:38px;height:38px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:#102b49;color:#fff;font-size:22px;cursor:pointer}
+.profile-hero{display:grid;grid-template-columns:230px 1fr;gap:26px;align-items:center;padding:30px;background:linear-gradient(120deg,#102b49,#173d63);color:#fff}
+.profile-portrait{width:100%;aspect-ratio:4/5;object-fit:contain;object-position:center;background:rgba(255,255,255,.08);border:1px solid rgba(143,197,244,.45);border-radius:7px}
+.profile-kicker{font:10px 'Space Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#8fc5f4}
+.profile-title{font:800 clamp(30px,5vw,48px)/.98 'Barlow Condensed';text-transform:uppercase;margin:10px 0;color:#fff}
+.profile-meta{color:rgba(255,255,255,.78);font-size:13px}
+.profile-content{padding:26px 30px 32px;display:grid;gap:22px}
+.profile-section h3{font:700 23px 'Barlow Condensed';color:#1768b2;margin-bottom:12px;letter-spacing:.035em}
+.profile-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-field{padding:13px 15px;background:#f4f8fc;border:1px solid rgba(23,104,178,.12);border-radius:6px;min-width:0}
+.profile-field small{display:block;font:9px 'Space Mono',monospace;letter-spacing:.1em;color:#65778b;text-transform:uppercase;margin-bottom:4px}
+.profile-field strong{font-size:13px;color:#18324d;overflow-wrap:anywhere}
+.profile-empty{padding:17px;border:1px dashed rgba(23,104,178,.3);border-radius:7px;background:#f8fbfe;color:#65778b;font-size:13px}
+.profile-medal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.profile-medal{padding:15px;text-align:center;background:#f4f8fc;border:1px solid rgba(23,104,178,.12);border-radius:7px}
+.profile-medal strong{display:block;font:800 27px 'Barlow Condensed';color:#1768b2}
+.profile-medal span{font-size:11px;color:#65778b}
+.profile-disclaimer{font-size:11px;color:#78899b;line-height:1.6}
+@media(max-width:620px){.profile-modal{padding:8px}.profile-dialog{max-height:92vh;border-radius:9px}.profile-hero{grid-template-columns:104px 1fr;gap:15px;padding:20px 15px}.profile-title{font-size:29px}.profile-meta{font-size:11px}.profile-content{padding:20px 15px 24px;gap:18px}.profile-data{grid-template-columns:1fr 1fr}.profile-field{padding:11px}.profile-field strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.profile-modal,.profile-dialog{transition:none}}
+
 </style>
 </head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
@@ -358,4 +391,67 @@ a{transition-color:.2s}
 
 
 
-</div></div></section></main><footer><div class="wrap"><div class="footer-top"><div class="footer-brand"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"><div>BMW TEAM<span>BANGKA BELITUNG · INDONESIA</span></div></div><div class="footer-links"><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="index.html#galeri">Dokumentasi</a><a href="index.html#kontak">Bergabung</a></div></div><div class="copyright"><span>© 2026 BMW Team Bangka Belitung. All rights reserved.</span><span>Built with discipline. Driven by achievement.</span></div></div></footer><script>const menuBtn=document.getElementById('menuBtn');const nav=document.getElementById('mainNav');menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'×':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰'}));const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));document.querySelectorAll('.event-gallery-track img').forEach(img=>{const setPhotoFocus=()=>{img.classList.toggle('gallery-nonlandscape',img.naturalHeight>=img.naturalWidth);img.classList.toggle('gallery-portrait',img.naturalHeight>img.naturalWidth*1.12)};if(img.complete&&img.naturalWidth)setPhotoFocus();else img.addEventListener('load',setPhotoFocus,{once:true})});</script></body></html>
+</div></div></section></main>
+<div class="profile-modal" id="athleteProfileModal" aria-hidden="true">
+ <section class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="profileName">
+  <button class="profile-close" id="profileClose" type="button" aria-label="Tutup profil">×</button>
+  <div class="profile-hero">
+   <img class="profile-portrait" id="profilePhoto" src="" alt="">
+   <div><div class="profile-kicker">BMW Team · Athlete Profile</div><h2 class="profile-title" id="profileName">Profil Atlet</h2><div class="profile-meta" id="profileCategory"></div><div class="profile-meta" id="profileBranch" style="margin-top:7px"></div><div id="profileStatus" style="margin-top:12px"></div></div>
+  </div>
+  <div class="profile-content">
+   <section class="profile-section"><h3>BIODATA ATLET</h3><div class="profile-data" id="profileBio"></div></section>
+   <section class="profile-section"><h3>RIWAYAT KEJUARAAN</h3><div class="profile-empty" id="profileHistory">Riwayat kejuaraan individu belum dicatat.</div></section>
+   <section class="profile-section"><h3>PRESTASI INDIVIDU</h3><div class="profile-medal-grid"><div class="profile-medal"><strong>—</strong><span>🥇 Emas</span></div><div class="profile-medal"><strong>—</strong><span>🥈 Perak</span></div><div class="profile-medal"><strong>—</strong><span>🥉 Perunggu</span></div></div><p class="profile-disclaimer" style="margin-top:10px">Medali individu akan ditampilkan setelah data atlet per kejuaraan tersedia. Rekap medali tim tidak dibagikan otomatis ke profil atlet.</p></section>
+  </div>
+ </section>
+</div><footer><div class="wrap"><div class="footer-top"><div class="footer-brand"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"><div>BMW TEAM<span>BANGKA BELITUNG · INDONESIA</span></div></div><div class="footer-links"><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="index.html#galeri">Dokumentasi</a><a href="index.html#kontak">Bergabung</a></div></div><div class="copyright"><span>© 2026 BMW Team Bangka Belitung. All rights reserved.</span><span>Built with discipline. Driven by achievement.</span></div></div></footer><script>const menuBtn=document.getElementById('menuBtn');const nav=document.getElementById('mainNav');menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'×':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');menuBtn.textContent='☰'}));const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));document.querySelectorAll('.event-gallery-track img').forEach(img=>{const setPhotoFocus=()=>{img.classList.toggle('gallery-nonlandscape',img.naturalHeight>=img.naturalWidth);img.classList.toggle('gallery-portrait',img.naturalHeight>img.naturalWidth*1.12)};if(img.complete&&img.naturalWidth)setPhotoFocus();else img.addEventListener('load',setPhotoFocus,{once:true})});
+/* ATHLETE PROFILE INTERACTION — only confirmed data is shown */
+(()=>{
+ const records=[
+  {name:"Evano Adhitama Keanu",category:"Tanding Under Usia Dini 1 Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"M Fawas Annahari",category:"Tanding D · Remaja Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"Riski Fauzan",category:"Tanding A · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"Haryo Gumilang",category:"Tanding C · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"Ari Al Ihsan",category:"Tanding D · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"Attoriq Akbar",category:"Tanding F · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"M Radhitia Adi Bagaskara",category:"Tanding B · Dewasa Putra",branch:"Belum dilengkapi",status:"Belum diperbarui"},
+  {name:"Nurhasanah",category:"Tanding A · Dewasa Putri",branch:"Belum dilengkapi",status:"Belum diperbarui"}
+ ];
+ const modal=document.getElementById("athleteProfileModal");
+ if(!modal)return;
+ const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";};
+ const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ document.querySelectorAll(".athlete-card").forEach((card,index)=>{
+  const r=records[index];if(!r)return;
+  card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label","Lihat profil "+r.name);
+  const old=card.querySelector(".athlete-info p");if(old)old.remove();
+  const info=card.querySelector(".athlete-info");
+  if(info){
+   const branch=document.createElement("p");branch.className="athlete-branch";branch.textContent="Cabang · Belum dilengkapi";info.appendChild(branch);
+   const status=document.createElement("span");status.className="athlete-status";status.textContent="Status belum diperbarui";info.appendChild(status);
+   const hint=document.createElement("p");hint.textContent="Tekan untuk melihat profil ↗";hint.style.color="#1768b2";hint.style.fontWeight="700";info.appendChild(hint);
+  }
+  const open=()=>{
+   const img=card.querySelector("img");
+   document.getElementById("profileName").textContent=r.name;
+   document.getElementById("profilePhoto").src=img?img.getAttribute("src"):"";
+   document.getElementById("profilePhoto").alt=r.name;
+   document.getElementById("profileCategory").textContent=r.category;
+   document.getElementById("profileBranch").textContent="Cabang: "+r.branch;
+   document.getElementById("profileStatus").innerHTML='<span class="athlete-status">'+esc(r.status)+'</span>';
+   document.getElementById("profileBio").innerHTML=[
+    ["Nama lengkap",r.name],["Kategori",r.category],["Cabang","Belum dilengkapi"],["Status","Belum diperbarui"]
+   ].map(([k,v])=>'<div class="profile-field"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("");
+   document.getElementById("profileHistory").textContent="Riwayat kejuaraan individu untuk atlet ini belum dicatat.";
+   modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+   document.getElementById("profileClose").focus();
+  };
+  card.addEventListener("click",open);
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+ });
+ document.getElementById("profileClose").addEventListener("click",close);
+ modal.addEventListener("click",e=>{if(e.target===modal)close();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});
+})();
+</script></body></html>
