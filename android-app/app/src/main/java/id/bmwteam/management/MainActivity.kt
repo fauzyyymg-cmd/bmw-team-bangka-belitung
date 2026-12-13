@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.CheckCircle
@@ -20,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -177,12 +175,6 @@ private fun MainShell(
             }
         }
     ) { padding ->
-        when (tab) {
-            MainTab.ATTENDANCE -> SimpleSection("Absensi", "Kegiatan, QR Code, tautan absensi, dan riwayat kehadiran.")
-            MainTab.CASH -> SimpleSection("Uang Kas", "Pemasukan, pengeluaran, saldo, dan laporan kas per cabang.")
-            MainTab.DUES -> SimpleSection("Iuran", "Konfigurasi nominal, pembayaran anggota, dan tunggakan.")
-            MainTab.MEMBERS -> SimpleSection("Anggota", "Data anggota, pelatih, dan pengelolaan cabang.")
-        }.let { }
         Box(Modifier.padding(padding)) {
             when (tab) {
                 MainTab.ATTENDANCE -> SimpleSection("Absensi", "Kegiatan, QR Code, tautan absensi, dan riwayat kehadiran.")
