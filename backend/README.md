@@ -19,6 +19,9 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 
 ## Current endpoints
 - `GET /health` — API/database health.
+- `GET /members` — Central sees all branches; Branch Admin and Coach see their own branch; Athlete sees only their linked profile. Optional filters: `branchId`, `category`, `active` (Central only can select a branch).
+- `POST /members` — Central/Branch creates an athlete, coach, or staff profile; Branch Admin branch scope comes from the authenticated token.
+- `PATCH /members/:id/status` — Central changes any member status; Branch Admin only within own branch.
 - `GET /branches` — Central Admin sees all branches; Branch Admin sees only its own branch.
 - `POST /branches` — Central Admin creates a branch.
 - `PATCH /branches/:id` — Central Admin updates a branch name or active status; deactivated branches are removed from the registration allowlist and their users cannot log in.
@@ -36,5 +39,5 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 - This API is not deployed and is not yet connected to the Android client.
 - The initial Central Admin account must be provisioned securely. Branches and Branch Admin accounts can only be created by an authenticated Central Admin. The database enforces at most one Branch Admin account per branch.
 - After Central Admin final approval, the API creates a random one-time activation token (48-hour expiry); only its SHA-256 hash is stored. The raw token is returned once in the final-approval response for controlled manual delivery. Do not post it publicly or put it in logs. The applicant creates their username and password through `POST /registration/activate`; the Athlete account is created only in that transaction. WhatsApp/SMS delivery is not integrated yet. That activation and notification flow must be implemented before operational use.
-- Cash, dues, attendance, member profile, photo storage, QR check-in, push notifications, password reset, refresh/revocation and audit administration are not yet implemented here.
+- Cash, dues, attendance, member photo upload/storage, QR check-in, push notifications, password reset, refresh/revocation and audit administration are not yet implemented here.
 - Use HTTPS, managed PostgreSQL backups, secret management, monitoring, and a production security review before real member data is stored.
