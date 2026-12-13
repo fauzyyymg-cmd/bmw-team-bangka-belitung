@@ -498,6 +498,13 @@ function validUuid(value) {
   return typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
 }
 
+function validDateOnly(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 app.get("/members", authenticate, allowRoles("CENTRAL", "BRANCH", "COACH", "ATHLETE"), async (req, res) => {
   const { branchId, category, active } = req.query;
   if (category !== undefined && !["ATHLETE", "COACH", "STAFF"].includes(category)) {
@@ -540,7 +547,7 @@ app.post("/members", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, 
   const { fullName, birthDate, whatsapp, branchId, category, gender, joinedYear, competitionCategory, photoUrl } = req.body || {};
   const effectiveBranchId = req.user.role === "BRANCH" ? req.user.branchId : branchId;
   if (!validText(fullName, 120) || !validText(whatsapp, 30) ||
-      typeof birthDate !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate) ||
+      !validDateOnly(birthDate) ||
       !validUuid(effectiveBranchId) || !["ATHLETE", "COACH", "STAFF"].includes(category) ||
       (gender != null && !["MALE", "FEMALE"].includes(gender)) ||
       (joinedYear != null && (!Number.isInteger(joinedYear) || joinedYear < 1950 || joinedYear > new Date().getFullYear())) ||
@@ -576,6 +583,64 @@ app.post("/members", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, 
     return fail(res, 500, "INTERNAL_ERROR", "Data anggota belum dapat disimpan.");
   } finally {
     client.release();
+  }
+});
+
+
+app.patch("/members/:id", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { fullName, birthDate, whatsapp, category, gender, joinedYear, competitionCategory, photoUrl } = req.body || {};
+  if (!validUuid(req.params.id) || !validText(fullName, 120) || !validText(whatsapp, 30) ||
+      !validDateOnly(birthDate) || !["ATHLETE", "COACH", "STAFF"].includes(category) ||
+      (gender != null && !["MALE", "FEMALE"].includes(gender)) ||
+      (joinedYear != null && (!Number.isInteger(joinedYear) || joinedYear < 1950 || joinedYear > new Date().getFullYear())) ||
+      (competitionCategory != null && (typeof competitionCategory !== "string" || competitionCategory.length > 80)) ||
+      (photoUrl != null && (typeof photoUrl !== "string" || !photoUrl.startsWith("https://") || photoUrl.length > 1000))) {
+    return fail(res, 400, "INVALID_MEMBER", "Data anggota belum lengkap atau formatnya tidak valid.");
+  }
+  const params = [
+    fullName.trim(), birthDate, whatsapp.trim(), category, gender || null,
+    joinedYear ?? null, competitionCategory?.trim() || null, photoUrl || null, req.params.id
+  ];
+  const branchScope = req.user.role === "BRANCH" ? "AND branch_id=$10" : "";
+  if (req.user.role === "BRANCH") params.push(req.user.branchId);
+  try {
+    const result = await pool.query(`
+      UPDATE members SET full_name=$1, birth_date=$2::date, whatsapp=$3, category=$4,
+        gender=$5, joined_year=$6, competition_category=$7, photo_url=$8, updated_at=NOW()
+      WHERE id=$9 ${branchScope}
+      RETURNING id, full_name AS "fullName", birth_date AS "birthDate", whatsapp,
+        branch_id AS "branchId", category, gender, joined_year AS "joinedYear",
+        competition_category AS "competitionCategory", photo_url AS "photoUrl",
+        is_active AS "isActive", updated_at AS "updatedAt"
+    `, params);
+    if (!result.rowCount) return fail(res, 404, "MEMBER_NOT_FOUND", "Anggota tidak ditemukan pada cabang yang dapat diakses.");
+    await pool.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'MEMBER_UPDATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ memberId: req.params.id })]
+    );
+    return res.json({ member: result.rows[0] });
+  } catch (error) {
+    console.error("member_update_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Data anggota belum dapat diperbarui.");
+  }
+});
+
+app.get("/members/me", authenticate, allowRoles("ATHLETE", "COACH"), async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT m.id, m.full_name AS "fullName", m.birth_date AS "birthDate",
+        m.whatsapp, m.branch_id AS "branchId", b.name AS "branchName",
+        m.category, m.gender, m.joined_year AS "joinedYear",
+        m.competition_category AS "competitionCategory", m.photo_url AS "photoUrl",
+        m.is_active AS "isActive"
+      FROM members m JOIN branches b ON b.id=m.branch_id
+      WHERE m.user_id=$1
+    `, [req.user.sub]);
+    if (!result.rowCount) return fail(res, 404, "PROFILE_NOT_LINKED", "Profil anggota belum terhubung ke akun ini.");
+    return res.json({ member: result.rows[0] });
+  } catch (error) {
+    console.error("member_profile_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Profil anggota belum dapat dimuat.");
   }
 });
 
