@@ -44,3 +44,20 @@ Buka folder `android-app` melalui Android Studio dengan JDK 17, sinkronkan Gradl
 
 - SQLite schema version 2 adds a local member directory for Atlet, Pelatih, and Pengurus, with basic profile fields and active/inactive status.
 - Member directory entries can be created and status-toggled in the local prototype. Branch scoping is not secure until the signed-in branch is supplied by a server-authenticated session.
+
+
+## Central API configuration
+
+The Android client reads its central API URL from the Gradle property `BMW_API_BASE_URL`.
+Set it in a local `android-app/gradle.properties` file (do not commit production
+secrets or private deployment credentials):
+
+```properties
+BMW_API_BASE_URL=https://your-deployed-api.example
+```
+
+The value must use HTTPS. If it is blank or uses HTTP, the API client deliberately
+reports that the server is not configured. The backend must be deployed and its
+PostgreSQL migrations applied before real login can work. The remote authentication
+repository currently parses the backend `POST /auth/login` response; the screen
+is still a preview until it is connected to this repository and a live server.
