@@ -989,22 +989,37 @@ a{transition-color:.2s}
 }
 </style>
 <style id="bmw-athlete-filter-sort">
-.athlete-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin:0 0 24px;padding:16px;background:#f5f8fc;border:1px solid rgba(23,104,178,.2);border-radius:7px}
-.athlete-filters label{display:grid;gap:6px;color:#18324d;font:700 11px 'DM Sans',sans-serif}
-.athlete-filters select{width:100%;min-width:0;min-height:42px;padding:9px 30px 9px 11px;border:1px solid rgba(23,104,178,.28);border-radius:4px;background:#fff;color:#18324d;font:500 12px 'DM Sans',sans-serif}
-.athlete-filters button{min-height:42px;padding:9px 14px;border:1px solid #1768b2;border-radius:4px;background:#1768b2;color:#fff;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.athlete-filter-wrap{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.athlete-filter-trigger{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 12px;border:1px solid #c9a85d;border-radius:6px;background:#fff;color:#18324d;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.athlete-filter-trigger>span:first-child{font-size:16px;color:#a47b2d}
+.filter-active-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#18324d;color:white;font-size:9px}
+.athlete-filter-panel{position:absolute;z-index:30;top:42px;left:0;width:min(300px,calc(100vw - 40px));padding:14px;background:#fff;border:1px solid rgba(24,50,77,.15);border-radius:9px;box-shadow:0 12px 34px rgba(18,37,60,.18)}
+.athlete-filter-panel[hidden],.filter-active-count[hidden]{display:none!important}
+.athlete-filter-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#18324d;font-size:13px}
+.athlete-filter-panel-head button{border:0;background:transparent;color:#65758a;font-size:22px;cursor:pointer}
+.athlete-filter-panel>label{display:grid;gap:5px;margin:9px 0;color:#42536a;font:700 10px 'DM Sans',sans-serif}
+.athlete-filter-panel select{width:100%;height:36px;padding:6px 9px;border:1px solid #d7deE8;border-radius:5px;background:#f9fafc;color:#18324d;font:500 11px 'DM Sans',sans-serif}
+.athlete-filter-actions{display:flex;justify-content:space-between;gap:8px;margin-top:13px}
+.athlete-filter-actions button{min-height:33px;padding:6px 13px;border:1px solid #c9a85d;border-radius:5px;background:white;color:#18324d;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.athlete-filter-actions #applyAthleteFilters{background:#18324d;border-color:#18324d;color:#fff}
+.athlete-active-chips{display:flex;gap:5px;flex-wrap:wrap}
+.athlete-active-chips:empty{display:none}
+.athlete-active-chips span{padding:4px 8px;border-radius:20px;background:#f2ead8;color:#5f4a20;font:600 9px 'DM Sans',sans-serif}
 .athlete-grid>.athlete-card[hidden]{display:none!important}
 .athlete-grid>.athlete-card{cursor:pointer}
-.athlete-info .athlete-name{margin:0!important}
-.athlete-info .athlete-branch{margin:0!important}
-@media(max-width:680px){.athlete-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}.athlete-filters label{font-size:10px}.athlete-filters select{font-size:11px;min-height:40px}.athlete-filters button{grid-column:1/-1}}
+@media(max-width:680px){.athlete-filter-wrap{margin-bottom:12px}.athlete-filter-panel{top:40px}.athlete-filter-trigger{min-height:32px;padding:5px 10px}}
 </style></head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
-<div class="athlete-filters" aria-label="Filter atlet">
- <label>Cabang<select id="filterBranch"><option value="">Semua Cabang</option><option value="Bangka Barat">Bangka Barat</option><option value="Bangka Tengah">Bangka Tengah</option><option value="Pangkalpinang">Pangkalpinang</option></select></label>
- <label>Usia<select id="filterAge"><option value="">Semua Usia</option><option value="Usia Dini">Usia Dini</option><option value="Remaja">Remaja</option><option value="Dewasa">Dewasa</option></select></label>
- <label>Kategori<select id="filterCategory"><option value="">Semua Kategori</option><option value="Tanding">Tanding</option><option value="Seni">Seni</option></select></label>
- <button type="button" id="resetAthleteFilters">Reset Filter</button>
+<div class="athlete-filter-wrap">
+ <button type="button" class="athlete-filter-trigger" id="openAthleteFilters" aria-expanded="false" aria-controls="athleteFilterPanel"><span aria-hidden="true">☷</span> Filter <span class="filter-active-count" id="filterActiveCount" hidden>0</span></button>
+ <div class="athlete-filter-panel" id="athleteFilterPanel" hidden>
+  <div class="athlete-filter-panel-head"><strong>Filter Atlet</strong><button type="button" id="closeAthleteFilters" aria-label="Tutup">×</button></div>
+  <label>Cabang<select id="filterBranch"><option value="">Semua Cabang</option><option value="Bangka Barat">Bangka Barat</option><option value="Bangka Tengah">Bangka Tengah</option><option value="Pangkalpinang">Pangkalpinang</option></select></label>
+  <label>Usia<select id="filterAge"><option value="">Semua Usia</option><option value="Usia Dini">Usia Dini</option><option value="Remaja">Remaja</option><option value="Dewasa">Dewasa</option></select></label>
+  <label>Kategori<select id="filterCategory"><option value="">Semua Kategori</option><option value="Tanding">Tanding</option><option value="Seni">Seni</option></select></label>
+  <div class="athlete-filter-actions"><button type="button" id="resetAthleteFilters">Reset</button><button type="button" id="applyAthleteFilters">Terapkan</button></div>
+ </div>
+ <div class="athlete-active-chips" id="athleteActiveChips" aria-live="polite"></div>
 </div>
 <div class="athlete-grid"><article class="athlete-card reveal"><div class="athlete-photo"><img src="evano-keanu_jpg.jpg" alt="Evano Adhitama Keanu" loading="lazy"></div><div class="athlete-info"><small>TANDING · UNDER USIA DINI 1 PUTRA</small><h3>Evano Adhitama Keanu</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="m-fawas-annahari.jpg" alt="M Fawas Annahari" loading="lazy"></div><div class="athlete-info"><small>TANDING D · REMAJA PUTRA</small><h3>M Fawas Annahari</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="riski-fauzan_jpg.jpg" alt="Riski Fauzan" loading="lazy"></div><div class="athlete-info"><small>TANDING A · DEWASA PUTRA</small><h3>Riski Fauzan</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="haryo-gumilang.jpg" alt="Haryo Gumilang" loading="lazy"></div><div class="athlete-info"><small>TANDING C · DEWASA PUTRA</small><h3>Haryo Gumilang</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="ari-alihsan_jpg.png" alt="Ari Al Ihsan" loading="lazy"></div><div class="athlete-info"><small>TANDING D · DEWASA PUTRA</small><h3>Ari Al Ihsan</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="attoriq-akbar.png.jpg" alt="Attoriq Akbar" loading="lazy"></div><div class="athlete-info"><small>TANDING F · DEWASA PUTRA</small><h3>Attoriq Akbar</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="m-radhitia-adhi.jpg" alt="M Radhitia Adi Bagaskara" loading="lazy"></div><div class="athlete-info"><small>TANDING B · DEWASA PUTRA</small><h3>M Radhitia Adi Bagaskara</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="Nurhasanah.jpg" alt="Nurhasanah" loading="lazy"></div><div class="athlete-info"><small>TANDING A · DEWASA PUTRI</small><h3>Nurhasanah</h3><p>BMW Team Bangka Belitung</p></div></article>
 
@@ -1054,8 +1069,20 @@ a{transition-color:.2s}
    card.hidden=!!((b&&(branches[r.branchKey]||"Belum dilengkapi")!==b)||(a&&ageOf(r)!==a)||(c&&categoryOf(r)!==c));
   });
  };
- [branchSelect,ageSelect,categorySelect].forEach(el=>el.addEventListener("change",applyFilters));
- document.getElementById("resetAthleteFilters").addEventListener("click",()=>{branchSelect.value=ageSelect.value=categorySelect.value="";applyFilters();});
+ const filterPanel=document.getElementById("athleteFilterPanel"),filterTrigger=document.getElementById("openAthleteFilters");
+ const activeCount=document.getElementById("filterActiveCount"),activeChips=document.getElementById("athleteActiveChips");
+ const closeFilterPanel=()=>{filterPanel.hidden=true;filterTrigger.setAttribute("aria-expanded","false");};
+ const refreshFilterSummary=()=>{
+  const selected=[["Cabang",branchSelect],["Usia",ageSelect],["Kategori",categorySelect]].filter(([,el])=>el.value);
+  activeCount.textContent=String(selected.length);activeCount.hidden=!selected.length;
+  activeChips.innerHTML=selected.map(([label,el])=>'<span>'+label+': '+el.options[el.selectedIndex].text+'</span>').join("");
+ };
+ const applyFiltersNow=()=>{applyFilters();refreshFilterSummary();closeFilterPanel();};
+ filterTrigger.addEventListener("click",()=>{filterPanel.hidden=!filterPanel.hidden;filterTrigger.setAttribute("aria-expanded",String(!filterPanel.hidden));});
+ document.getElementById("closeAthleteFilters").addEventListener("click",closeFilterPanel);
+ document.getElementById("applyAthleteFilters").addEventListener("click",applyFiltersNow);
+ document.getElementById("resetAthleteFilters").addEventListener("click",()=>{branchSelect.value=ageSelect.value=categorySelect.value="";applyFiltersNow();});
+ document.addEventListener("click",e=>{if(!e.target.closest(".athlete-filter-wrap"))closeFilterPanel();});
 
  const modal=document.getElementById("athleteProfileModal");
  if(!modal)return;
