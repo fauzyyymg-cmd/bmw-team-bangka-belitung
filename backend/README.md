@@ -15,9 +15,7 @@ This backend is a first server-side foundation for the native Android app. It is
 3. Copy `.env.example` to `.env`; set a strong random `JWT_SECRET` (at least 32 characters), database URL and allowed CORS origin.
 4. Run `npm install`, then `npm start`.
 
-Create the initial Central Admin out-of-band. Generate a password hash with:
-`node -e "console.log(require('bcryptjs').hashSync(process.argv[1], 12))" 'YOUR-STRONG-PASSWORD'`
-Then insert the user using a parameterized database client or a trusted admin provisioning script. Do not commit real credentials or production secrets.
+Create the initial Central Admin using the one-time provisioning command. Set `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_NAME`, and `INITIAL_ADMIN_PASSWORD` (minimum 12 characters) in the deployment environment, then run `npm run create-central-admin`. The command stores only a bcrypt hash. Do not commit real credentials or production secrets.
 
 ## Current endpoints
 - `GET /health` — API/database health.
