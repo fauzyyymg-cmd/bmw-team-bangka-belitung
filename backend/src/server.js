@@ -89,6 +89,59 @@ app.post("/auth/login", async (req, res) => {
   }
 });
 
+
+app.post("/registration/activate", async (req, res) => {
+  const { activationToken, username, password } = req.body || {};
+  if (typeof activationToken !== "string" || !/^[a-f0-9]{64}$/i.test(activationToken) ||
+      !validText(username, 80) || !/^[a-zA-Z0-9._-]{3,80}$/.test(username.trim()) ||
+      typeof password !== "string" || password.length < 12 || password.length > 200) {
+    return fail(res, 400, "INVALID_ACTIVATION", "Token, username (3–80 karakter), dan password minimal 12 karakter wajib valid.");
+  }
+  const tokenHash = crypto.createHash("sha256").update(activationToken).digest("hex");
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const found = await client.query(`
+      SELECT t.id AS token_id, t.application_id, a.full_name, a.selected_branch_id
+      FROM athlete_activation_tokens t
+      JOIN athlete_applications a ON a.id=t.application_id
+      WHERE t.token_hash=$1 AND t.used_at IS NULL AND t.expires_at > NOW()
+        AND a.status='APPROVED' AND a.activated_user_id IS NULL
+      FOR UPDATE OF t, a
+    `, [tokenHash]);
+    const activation = found.rows[0];
+    if (!activation) {
+      await client.query("ROLLBACK");
+      return fail(res, 410, "TOKEN_INVALID_OR_EXPIRED", "Token aktivasi tidak valid, sudah digunakan, atau kedaluwarsa.");
+    }
+    const duplicate = await client.query("SELECT 1 FROM users WHERE lower(username)=lower($1) LIMIT 1", [username.trim()]);
+    if (duplicate.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 409, "USERNAME_TAKEN", "Username sudah digunakan. Silakan pilih username lain.");
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
+    const created = await client.query(`
+      INSERT INTO users(username, password_hash, display_name, role, branch_id, is_active)
+      VALUES ($1, $2, $3, 'ATHLETE', $4, TRUE)
+      RETURNING id, username, display_name AS "displayName", role, branch_id AS "branchId"
+    `, [username.trim(), passwordHash, activation.full_name, activation.selected_branch_id]);
+    await client.query("UPDATE athlete_activation_tokens SET used_at=NOW() WHERE id=$1 AND used_at IS NULL", [activation.token_id]);
+    await client.query("UPDATE athlete_applications SET activated_user_id=$1 WHERE id=$2 AND activated_user_id IS NULL", [created.rows[0].id, activation.application_id]);
+    await client.query(
+      "INSERT INTO registration_audit(application_id, action, details) VALUES ($1, 'ACCOUNT_ACTIVATED', $2::jsonb)",
+      [activation.application_id, JSON.stringify({ userId: created.rows[0].id, username: created.rows[0].username })]
+    );
+    await client.query("COMMIT");
+    return res.status(201).json({ activated: true, user: created.rows[0], message: "Akun Atlet aktif. Silakan masuk menggunakan username dan password yang dibuat." });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("athlete_activation_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Aktivasi akun belum dapat diproses.");
+  } finally {
+    client.release();
+  }
+});
+
 app.get("/registration/settings", async (_req, res) => {
   try {
     const result = await pool.query(`
@@ -222,6 +275,7 @@ app.post("/registration/applications/:id/approve", authenticate, allowRoles("CEN
       await client.query("ROLLBACK");
       return fail(res, 404, "NOT_FOUND", "Pengajuan tidak ditemukan.");
     }
+    let activationDelivery = null;
     if (req.user.role === "BRANCH") {
       if (String(application.selected_branch_id) !== String(req.user.branchId) || application.status !== "WAITING_BRANCH") {
         await client.query("ROLLBACK");
@@ -240,6 +294,24 @@ app.post("/registration/applications/:id/approve", authenticate, allowRoles("CEN
         "UPDATE athlete_applications SET status='APPROVED', central_approved_by=$1, central_approved_at=NOW() WHERE id=$2",
         [req.user.sub, application.id]
       );
+      const activationToken = crypto.randomBytes(32).toString("hex");
+      const tokenHash = crypto.createHash("sha256").update(activationToken).digest("hex");
+      const tokenRow = await client.query(
+        `INSERT INTO athlete_activation_tokens(application_id, token_hash, expires_at)
+         VALUES ($1, $2, NOW() + INTERVAL '48 hours')
+         ON CONFLICT (application_id) DO NOTHING
+         RETURNING expires_at AS "expiresAt"`,
+        [application.id, tokenHash]
+      );
+      if (!tokenRow.rowCount) {
+        await client.query("ROLLBACK");
+        return fail(res, 409, "ACTIVATION_ALREADY_ISSUED", "Token aktivasi untuk pengajuan ini sudah pernah diterbitkan.");
+      }
+      activationDelivery = {
+        activationToken,
+        expiresAt: tokenRow.rows[0].expiresAt,
+        delivery: "ONE_TIME_MANUAL_HANDOFF"
+      };
     }
     await client.query(
       "INSERT INTO registration_audit(application_id, actor_id, action) VALUES ($1, $2, $3)",
@@ -247,7 +319,7 @@ app.post("/registration/applications/:id/approve", authenticate, allowRoles("CEN
     );
     const updated = await client.query("SELECT id, status, branch_approved_at AS \"branchApprovedAt\", central_approved_at AS \"centralApprovedAt\" FROM athlete_applications WHERE id=$1", [application.id]);
     await client.query("COMMIT");
-    res.json(updated.rows[0]);
+    res.json({ ...updated.rows[0], ...(activationDelivery ? { activation: activationDelivery } : {}) });
   } catch (error) {
     await client.query("ROLLBACK");
     console.error("application_approval_failed", error.message);
