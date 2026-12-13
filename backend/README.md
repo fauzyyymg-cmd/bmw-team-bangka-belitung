@@ -19,6 +19,9 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 
 ## Current endpoints
 - `GET /health` — API/database health.
+- `GET /branches` — Central Admin sees all branches; Branch Admin sees only its own branch.
+- `POST /branches` — Central Admin creates a branch.
+- `POST /branches/:id/admin` — Central Admin creates the branch's single Admin Cabang account; password is stored as a bcrypt hash.
 - `POST /auth/login` — verifies an active account and issues an 8-hour token.
 - `GET /registration/settings` — public registration availability and active allowed branches.
 - `PUT /registration/settings` — Central Admin only; open/close and branch allowlist.
@@ -30,7 +33,7 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 
 ## Important limitations
 - This API is not deployed and is not yet connected to the Android client.
-- The initial Central Admin account must be provisioned securely; no public account-creation endpoint exists.
+- The initial Central Admin account must be provisioned securely. Branches and Branch Admin accounts can only be created by an authenticated Central Admin. The database enforces at most one active Branch Admin per branch.
 - After Central Admin final approval, the API creates a random one-time activation token (48-hour expiry); only its SHA-256 hash is stored. The raw token is returned once in the final-approval response for controlled manual delivery. Do not post it publicly or put it in logs. The applicant creates their username and password through `POST /registration/activate`; the Athlete account is created only in that transaction. WhatsApp/SMS delivery is not integrated yet. That activation and notification flow must be implemented before operational use.
 - Cash, dues, attendance, member profile, photo storage, QR check-in, push notifications, password reset, refresh/revocation and audit administration are not yet implemented here.
 - Use HTTPS, managed PostgreSQL backups, secret management, monitoring, and a production security review before real member data is stored.
