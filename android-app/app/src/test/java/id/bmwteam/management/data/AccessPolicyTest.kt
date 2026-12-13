@@ -55,4 +55,14 @@ class AccessPolicyTest {
             fail("Expected branch access to be rejected")
         } catch (_: IllegalArgumentException) { }
     }
+
+    @Test fun expiredSessionIsRejected() {
+        val active = session(AccountRole.BRANCH, "Bangka")
+        assertTrue(AccessPolicy.isSessionActive(active, 1_999_999_999))
+        assertFalse(AccessPolicy.isSessionActive(active, 2_000_000_000))
+        try {
+            AccessPolicy.requireActiveSession(active, 2_000_000_000)
+            fail("Expected expired session to be rejected")
+        } catch (_: IllegalArgumentException) { }
+    }
 }
