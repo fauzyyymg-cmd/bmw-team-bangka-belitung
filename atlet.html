@@ -625,7 +625,7 @@ a{transition-color:.2s}
 </style>
 
 <style id="bmw-athlete-card-info-row-layout">
-/* Susunan kartu: nama, kategori, cabang + status sejajar, tombol di bawah */
+/* Tiga kelompok informasi: identitas, cabang/status, dan tombol profil */
 .athlete-grid>.athlete-card{
   grid-template-rows:minmax(0,50fr) minmax(0,50fr)!important;
 }
@@ -636,21 +636,23 @@ a{transition-color:.2s}
   align-content:start!important;
   align-items:center!important;
   column-gap:8px!important;
-  row-gap:3px!important;
+  row-gap:0!important;
   padding:10px 12px 9px!important;
   overflow:hidden!important;
 }
 .athlete-grid>.athlete-card .athlete-name{
   grid-column:1 / -1!important;
   grid-row:1!important;
-  margin:0!important;
+  margin:0 0 3px!important;
   align-self:end!important;
 }
 .athlete-grid>.athlete-card .athlete-category-list{
   grid-column:1 / -1!important;
   grid-row:2!important;
-  margin:0 0 3px!important;
+  margin:0 0 7px!important;
+  padding:0 0 7px!important;
   gap:2px!important;
+  border-bottom:1px solid rgba(224,189,112,.42)!important;
 }
 .athlete-grid>.athlete-card .athlete-branch{
   grid-column:1!important;
@@ -673,16 +675,18 @@ a{transition-color:.2s}
   grid-row:4!important;
   width:100%!important;
   align-self:end!important;
-  margin:3px 0 0!important;
+  margin:7px 0 0!important;
+  padding-top:7px!important;
+  border-top:1px solid rgba(224,189,112,.42)!important;
 }
 @media(max-width:680px){
   .athlete-grid>.athlete-card{grid-template-rows:minmax(0,48fr) minmax(0,52fr)!important}
-  .athlete-grid>.athlete-card>.athlete-info{padding:8px 8px 7px!important;column-gap:5px!important;row-gap:2px!important}
+  .athlete-grid>.athlete-card>.athlete-info{padding:8px 8px 7px!important;column-gap:5px!important}
   .athlete-grid>.athlete-card .athlete-name{font-size:clamp(14px,3.8vw,18px)!important;line-height:1.02!important}
   .athlete-grid>.athlete-card .athlete-category{font-size:clamp(7px,1.9vw,9px)!important;line-height:1.25!important}
   .athlete-grid>.athlete-card .athlete-branch{font-size:9px!important;line-height:1.15!important}
   .athlete-grid>.athlete-card .athlete-status{font-size:8px!important;padding:2px 6px!important;min-height:19px!important}
-  .athlete-grid>.athlete-card .athlete-profile-link{min-height:25px!important;font-size:8px!important;padding:4px 3px!important}
+  .athlete-grid>.athlete-card .athlete-profile-link{min-height:25px!important;font-size:8px!important;padding:4px 3px!important;margin-top:5px!important}
 }
 </style>
 </head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
