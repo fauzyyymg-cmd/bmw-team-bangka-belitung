@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.bmwteam.management.registration.AthleteRegistrationHub
 
 private val Navy = Color(0xFF17283F)
 private val Gold = Color(0xFFC7A96B)
@@ -180,7 +181,7 @@ private fun MainShell(
                 MainTab.ATTENDANCE -> SimpleSection("Absensi", "Kegiatan, QR Code, tautan absensi, dan riwayat kehadiran.")
                 MainTab.CASH -> SimpleSection("Uang Kas", "Pemasukan, pengeluaran, saldo, dan laporan kas per cabang.")
                 MainTab.DUES -> SimpleSection("Iuran", "Konfigurasi nominal, pembayaran anggota, dan tunggakan.")
-                MainTab.MEMBERS -> SimpleSection("Anggota", "Data anggota, pelatih, dan pengelolaan cabang.")
+                MainTab.MEMBERS -> AthleteRegistrationHub(role.name)
             }
         }
     }
