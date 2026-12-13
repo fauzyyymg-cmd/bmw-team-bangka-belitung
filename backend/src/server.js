@@ -1,5 +1,4 @@
 require("dotenv").config();
-const crypto = require("node:crypto");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -7,6 +6,7 @@ const rateLimit = require("express-rate-limit");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
+const { createActivationToken, hashActivationToken, isValidActivationInput } = require("./activation");
 
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false });
@@ -92,12 +92,10 @@ app.post("/auth/login", async (req, res) => {
 
 app.post("/registration/activate", async (req, res) => {
   const { activationToken, username, password } = req.body || {};
-  if (typeof activationToken !== "string" || !/^[a-f0-9]{64}$/i.test(activationToken) ||
-      !validText(username, 80) || !/^[a-zA-Z0-9._-]{3,80}$/.test(username.trim()) ||
-      typeof password !== "string" || password.length < 12 || password.length > 200) {
+  if (!isValidActivationInput({ activationToken, username, password })) {
     return fail(res, 400, "INVALID_ACTIVATION", "Token, username (3–80 karakter), dan password minimal 12 karakter wajib valid.");
   }
-  const tokenHash = crypto.createHash("sha256").update(activationToken).digest("hex");
+  const tokenHash = hashActivationToken(activationToken);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -294,8 +292,8 @@ app.post("/registration/applications/:id/approve", authenticate, allowRoles("CEN
         "UPDATE athlete_applications SET status='APPROVED', central_approved_by=$1, central_approved_at=NOW() WHERE id=$2",
         [req.user.sub, application.id]
       );
-      const activationToken = crypto.randomBytes(32).toString("hex");
-      const tokenHash = crypto.createHash("sha256").update(activationToken).digest("hex");
+      const activationToken = createActivationToken();
+      const tokenHash = hashActivationToken(activationToken);
       const tokenRow = await client.query(
         `INSERT INTO athlete_activation_tokens(application_id, token_hash, expires_at)
          VALUES ($1, $2, NOW() + INTERVAL '48 hours')
