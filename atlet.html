@@ -571,6 +571,58 @@ a{transition-color:.2s}
   .athlete-grid>.athlete-card .athlete-profile-link svg{width:13px!important;height:13px!important}
 }
 </style>
+
+<style id="bmw-athlete-card-photo-visibility-fix">
+/* Final layout: explicit grid tracks keep the portrait area visible inside 3:4 cards */
+.athlete-grid>.athlete-card{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,42fr) minmax(0,58fr)!important;
+  aspect-ratio:3/4!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+.athlete-grid>.athlete-card>.athlete-photo{
+  grid-row:1!important;
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  aspect-ratio:auto!important;
+  flex:none!important;
+  overflow:hidden!important;
+  background:#1a2b49!important;
+}
+.athlete-grid>.athlete-card>.athlete-photo img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  object-fit:cover!important;
+  object-position:center 18%!important;
+  opacity:1!important;
+  visibility:visible!important;
+  z-index:1!important;
+}
+.athlete-grid>.athlete-card>.athlete-photo:after{z-index:2!important;pointer-events:none!important}
+.athlete-grid>.athlete-card>.athlete-info{
+  grid-row:2!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+@media(max-width:680px){
+  .athlete-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .athlete-grid>.athlete-card{grid-template-rows:minmax(0,42fr) minmax(0,58fr)!important}
+}
+</style>
 </head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
 <div class="athlete-grid"><article class="athlete-card reveal"><div class="athlete-photo"><img src="evano-keanu_jpg.jpg" alt="Evano Adhitama Keanu" loading="lazy"></div><div class="athlete-info"><small>TANDING · UNDER USIA DINI 1 PUTRA</small><h3>Evano Adhitama Keanu</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="m-fawas-annahari.jpg" alt="M Fawas Annahari" loading="lazy"></div><div class="athlete-info"><small>TANDING D · REMAJA PUTRA</small><h3>M Fawas Annahari</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="riski-fauzan_jpg.jpg" alt="Riski Fauzan" loading="lazy"></div><div class="athlete-info"><small>TANDING A · DEWASA PUTRA</small><h3>Riski Fauzan</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="haryo-gumilang.jpg" alt="Haryo Gumilang" loading="lazy"></div><div class="athlete-info"><small>TANDING C · DEWASA PUTRA</small><h3>Haryo Gumilang</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="ari-alihsan_jpg.png" alt="Ari Al Ihsan" loading="lazy"></div><div class="athlete-info"><small>TANDING D · DEWASA PUTRA</small><h3>Ari Al Ihsan</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="attoriq-akbar.png.jpg" alt="Attoriq Akbar" loading="lazy"></div><div class="athlete-info"><small>TANDING F · DEWASA PUTRA</small><h3>Attoriq Akbar</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="m-radhitia-adhi.jpg" alt="M Radhitia Adi Bagaskara" loading="lazy"></div><div class="athlete-info"><small>TANDING B · DEWASA PUTRA</small><h3>M Radhitia Adi Bagaskara</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="Nurhasanah.jpg" alt="Nurhasanah" loading="lazy"></div><div class="athlete-info"><small>TANDING A · DEWASA PUTRI</small><h3>Nurhasanah</h3><p>BMW Team Bangka Belitung</p></div></article>
