@@ -9,6 +9,7 @@ const crypto = require("node:crypto");
 const { Pool } = require("pg");
 const { createActivationToken, hashActivationToken, isValidActivationInput } = require("./activation");
 const { resolveFinanceBranchScope, getDuesStatus, canRecordPayment, isDuesAdjustmentValid } = require("./finance-policy");
+const { createAttendanceToken, hashAttendanceToken, parseAttendanceQr } = require("./attendance-policy");
 
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false });
@@ -674,10 +675,6 @@ app.patch("/members/:id/status", authenticate, allowRoles("CENTRAL", "BRANCH"), 
 
 
 
-function hashAttendanceToken(token) {
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
-
 app.get("/attendance/sessions", authenticate, allowRoles("CENTRAL", "BRANCH", "COACH", "ATHLETE"), async (req, res) => {
   const branchId = req.user.role === "CENTRAL" ? req.query.branchId || null : req.user.branchId;
   if (req.user.role === "CENTRAL" && branchId && !validUuid(branchId)) {
@@ -718,7 +715,7 @@ app.post("/attendance/sessions", authenticate, allowRoles("CENTRAL", "BRANCH", "
       (combined && req.user.role !== "CENTRAL")) {
     return fail(res, 400, "INVALID_ATTENDANCE_SESSION", "Data sesi absensi tidak valid atau tidak sesuai hak akses.");
   }
-  const token = crypto.randomBytes(32).toString("base64url");
+  const token = createAttendanceToken();
   const tokenHash = hashAttendanceToken(token);
   try {
     const result = await pool.query(`
@@ -745,15 +742,9 @@ app.post("/attendance/sessions", authenticate, allowRoles("CENTRAL", "BRANCH", "
 });
 
 app.post("/attendance/check-in", authenticate, allowRoles("ATHLETE"), async (req, res) => {
-  const payload = req.body?.qrPayload;
-  if (typeof payload !== "string" || payload.length > 180 || !payload.startsWith("BMWATT|")) {
-    return fail(res, 400, "INVALID_QR", "QR absensi tidak valid.");
-  }
-  const parts = payload.split("|");
-  if (parts.length !== 3 || !validUuid(parts[1]) || !/^[A-Za-z0-9_-]{40,50}$/.test(parts[2])) {
-    return fail(res, 400, "INVALID_QR", "QR absensi tidak valid.");
-  }
-  const tokenHash = hashAttendanceToken(parts[2]);
+  const parsedQr = parseAttendanceQr(req.body?.qrPayload);
+  if (!parsedQr) return fail(res, 400, "INVALID_QR", "QR absensi tidak valid.");
+  const tokenHash = hashAttendanceToken(parsedQr.token);
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -762,7 +753,7 @@ app.post("/attendance/check-in", authenticate, allowRoles("ATHLETE"), async (req
       WHERE id=$1 AND qr_token_hash=$2 AND is_active=TRUE
         AND NOW() BETWEEN starts_at AND expires_at
       FOR UPDATE
-    `, [parts[1], tokenHash]);
+    `, [parsedQr.sessionId, tokenHash]);
     const member = await client.query(
       "SELECT id, branch_id FROM members WHERE user_id=$1 AND is_active=TRUE",
       [req.user.sub]
