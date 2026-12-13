@@ -1069,6 +1069,14 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
  .profile-portrait-frame{width:min(84%,300px)!important;max-width:300px!important;margin:0 auto!important}
 }
 @media(prefers-reduced-motion:reduce){.profile-portrait-frame:before{animation:none!important}}
+</style><style id="bmw-athlete-history-list">
+.profile-history-list{display:grid;gap:9px}
+.profile-history-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid rgba(24,50,77,.12);border-left:3px solid #c9a85d;border-radius:9px;background:#fff}
+.profile-history-item>div{display:grid;gap:4px;min-width:0}
+.profile-history-item strong{color:#18324d;font-size:13px;line-height:1.35}
+.profile-history-item small{color:#788597;font-size:11px}
+.profile-history-medal{flex:none;color:#8a682b;font-size:11px;font-weight:700;white-space:nowrap}
+@media(max-width:480px){.profile-history-item{padding:10px;gap:8px}.profile-history-item strong{font-size:12px}.profile-history-medal{font-size:10px}}
 </style></head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
 <div class="athlete-filter-wrap">
@@ -1105,14 +1113,14 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
 /* ATHLETE PROFILE INTERACTION — only confirmed data is shown */
 (()=>{
  const records=[
-  {name:"Evano Adhitama Keanu",category:"Tanding Under Usia Dini 1 Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"Evano Adhitama Keanu",category:"Tanding Under Usia Dini 1 Putra",branchKey:"BANGKA TENGAH",status:"Aktif",history:[{event:"Bangka Belitung Pencak Silat Championship",year:"2025",medal:"Perak"},{event:"IPSI Cup Bupati Bangka Tengah",year:"2026",medal:"Emas"}]},
   {name:"M Fawas Annahari",category:"Tanding D · Remaja Putra",branchKey:"BANGKA BARAT",status:"Aktif"},
   {name:"Riski Fauzan",category:"Tanding A · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
   {name:"Haryo Gumilang",category:"Tanding C · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
-  {name:"Ari Al Ihsan",category:"Tanding D · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
+  {name:"Ari Al Ihsan",category:"Tanding D · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif",history:[{event:"SMI Cup Bangka Barat",year:"2024",medal:"Perunggu"},{event:"SMP Negeri 6 Toboali Cup",year:"2024",medal:"Perak"},{event:"Kejuaraan Kota Pangkalpinang",year:"2025",medal:"Emas"},{event:"Seleksi PORPROV Bangka Tengah",year:"2026",medal:"Perak"}]},
   {name:"Attoriq Akbar",category:"Tanding F · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
   {name:"M Radhitia Adi Bagaskara",category:"Tanding B · Dewasa Putra",branchKey:"BANGKA TENGAH",status:"Aktif"},
-  {name:"Nurhasanah",category:"Kelas Under A Dewasa Putri",branchKey:"BANGKA TENGAH",status:"Non-aktif"}
+  {name:"Nurhasanah",category:"Kelas Under A Dewasa Putri",branchKey:"BANGKA TENGAH",status:"Non-aktif",history:[{event:"Bangka Pencak Silat Championship",year:"2025",medal:"Perak"},{event:"IPSI Cup Bupati Bangka Tengah",year:"2026",medal:"Emas"}]}
 
  ];
  const branches={"BANGKA TENGAH":"Bangka Tengah","BANGKA BARAT":"Bangka Barat","PANGKALPINANG":"Pangkalpinang"};
@@ -1208,7 +1216,13 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
    document.getElementById("profileBio").innerHTML=[
     ["Nama lengkap",r.name],["Kategori",r.category],["Cabang",branch],["Status",r.status]
    ].map(([k,v])=>'<div class="profile-field"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join("");
-   document.getElementById("profileHistory").textContent="Riwayat kejuaraan individu untuk atlet ini belum dicatat.";
+   const history=r.history||[];
+    const historyBox=document.getElementById("profileHistory");
+    historyBox.className=history.length?"profile-history-list":"profile-empty";
+    historyBox.innerHTML=history.length?history.map(item=>'<article class="profile-history-item"><div><strong>'+esc(item.event)+'</strong><small>'+esc(item.year)+'</small></div><span class="profile-history-medal">'+(item.medal==="Emas"?"🥇":item.medal==="Perak"?"🥈":item.medal==="Perunggu"?"🥉":"")+' '+esc(item.medal)+'</span></article>').join(""):"Riwayat kejuaraan individu belum dicatat.";
+    const medalCount={Emas:0,Perak:0,Perunggu:0};history.forEach(item=>{if(Object.prototype.hasOwnProperty.call(medalCount,item.medal))medalCount[item.medal]++;});
+    document.querySelector(".profile-medal-grid").innerHTML=[["Emas","🥇"],["Perak","🥈"],["Perunggu","🥉"]].map(([label,icon])=>'<div class="profile-medal"><strong>'+medalCount[label]+'</strong><span>'+icon+' '+label+'</span></div>').join("");
+    document.querySelector(".profile-disclaimer").textContent="Rekap medali dihitung dari riwayat kejuaraan individu yang telah dicatat.";
    modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
    document.getElementById("profileClose").focus();
   };
