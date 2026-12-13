@@ -673,8 +673,7 @@ app.patch("/members/:id/status", authenticate, allowRoles("CENTRAL", "BRANCH"), 
 
 
 function financeBranchScope(req, requestedBranchId) {
-  if (req.user.role === "BRANCH") return req.user.branchId;
-  return requestedBranchId || null;
+  return resolveFinanceBranchScope(req.user.role, req.user.branchId, requestedBranchId);
 }
 
 app.get("/finance/cash", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
