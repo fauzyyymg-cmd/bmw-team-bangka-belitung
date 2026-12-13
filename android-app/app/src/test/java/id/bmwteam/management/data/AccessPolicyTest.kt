@@ -16,13 +16,28 @@ class AccessPolicyTest {
         assertTrue(AccessPolicy.canAccessBranch(session(AccountRole.BRANCH, "Bangka"), "Bangka"))
         assertFalse(AccessPolicy.canAccessBranch(session(AccountRole.BRANCH, "Bangka"), "Belitung"))
         assertFalse(AccessPolicy.canAccessBranch(session(AccountRole.COACH, "Bangka"), "Belitung"))
+        assertFalse(AccessPolicy.canAccessBranch(session(AccountRole.ATHLETE, "Bangka"), ""))
     }
 
-    @Test fun financeAndReviewPermissionsAreSeparated() {
+    @Test fun financeAndMemberPermissionsAreSeparated() {
         assertTrue(AccessPolicy.canManageFinance(AccountRole.CENTRAL))
         assertTrue(AccessPolicy.canManageFinance(AccountRole.BRANCH))
         assertFalse(AccessPolicy.canManageFinance(AccountRole.COACH))
         assertFalse(AccessPolicy.canManageFinance(AccountRole.ATHLETE))
+
+        assertTrue(AccessPolicy.canManageMembers(AccountRole.CENTRAL))
+        assertTrue(AccessPolicy.canManageMembers(AccountRole.BRANCH))
+        assertFalse(AccessPolicy.canManageMembers(AccountRole.COACH))
+        assertFalse(AccessPolicy.canManageMembers(AccountRole.ATHLETE))
+        assertTrue(AccessPolicy.canViewMemberDirectory(AccountRole.COACH))
+        assertFalse(AccessPolicy.canViewMemberDirectory(AccountRole.ATHLETE))
+    }
+
+    @Test fun combinedAttendanceAndApprovalAreRestricted() {
+        assertTrue(AccessPolicy.canCreateCombinedAttendance(AccountRole.CENTRAL))
+        assertFalse(AccessPolicy.canCreateCombinedAttendance(AccountRole.BRANCH))
+        assertTrue(AccessPolicy.canReviewBranchApplication(AccountRole.BRANCH))
+        assertFalse(AccessPolicy.canReviewBranchApplication(AccountRole.CENTRAL))
         assertTrue(AccessPolicy.canReviewCentralApplication(AccountRole.CENTRAL))
         assertFalse(AccessPolicy.canReviewCentralApplication(AccountRole.BRANCH))
     }
@@ -31,6 +46,13 @@ class AccessPolicyTest {
         try {
             session(AccountRole.BRANCH)
             fail("Expected branch constraint")
+        } catch (_: IllegalArgumentException) { }
+    }
+
+    @Test fun branchGuardRejectsCrossBranchAccess() {
+        try {
+            AccessPolicy.requireBranchAccess(session(AccountRole.BRANCH, "Bangka"), "Belitung")
+            fail("Expected branch access to be rejected")
         } catch (_: IllegalArgumentException) { }
     }
 }
