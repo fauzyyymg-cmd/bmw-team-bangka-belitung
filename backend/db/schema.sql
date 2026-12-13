@@ -85,4 +85,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_username_ci_idx ON users (lower(username
 
 -- Enforce the rule: one active Admin Cabang account per branch.
 CREATE UNIQUE INDEX IF NOT EXISTS one_branch_admin_per_branch_idx
-  ON users(branch_id) WHERE role = 'BRANCH' AND is_active = TRUE;
+  ON users(branch_id) WHERE role = 'BRANCH';
