@@ -148,10 +148,17 @@ private fun MainShell(
     Scaffold(
         containerColor = Paper,
         topBar = {
-            Column(Modifier.fillMaxWidth().background(Navy).padding(horizontal = 20.dp, vertical = 17.dp)) {
-                Text("BMW TEAM BANGKA BELITUNG", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Spacer(Modifier.height(4.dp))
-                Text(role.title, color = Gold, fontSize = 12.sp)
+            Column(Modifier.fillMaxWidth().background(Navy).padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("BMW TEAM BANGKA BELITUNG", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                        Spacer(Modifier.height(4.dp))
+                        Text(role.title, color = Gold, fontSize = 12.sp)
+                    }
+                    TextButton(onClick = onLogout, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
+                        Text("KELUAR", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         },
         bottomBar = {
