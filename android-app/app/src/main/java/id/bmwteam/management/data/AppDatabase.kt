@@ -10,6 +10,8 @@ import id.bmwteam.management.operations.DuesStatus
 import id.bmwteam.management.operations.LedgerType
 import java.util.UUID
 
+data class StoredMember(val id:String,val fullName:String,val birthDate:String,val phone:String,val branchId:String,val category:String,val active:Boolean,val createdAt:Long)
+
 data class StoredAttendance(
     val id: String,
     val title: String,
@@ -62,10 +64,11 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, n
             )
         """.trimIndent())
         db.execSQL("CREATE INDEX idx_attendance_branch_date ON attendance_sessions(branch_id, created_at)")
+        createMembersTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Schema migrations are added here; never drop user records on upgrade.
+        if (oldVersion < 2) createMembersTable(db)
     }
 
     fun insertCash(entry: CashEntry): Boolean {
@@ -188,8 +191,68 @@ class AppDatabase(context: Context) : SQLiteOpenHelper(context, DATABASE_NAME, n
         return rows
     }
 
+
+    fun insertMember(member: StoredMember): Boolean {
+        require(member.fullName.isNotBlank() && member.branchId.isNotBlank())
+        val values = ContentValues().apply {
+            put("id", member.id)
+            put("full_name", member.fullName.trim())
+            put("birth_date", member.birthDate)
+            put("phone", member.phone)
+            put("branch_id", member.branchId)
+            put("category", member.category)
+            put("active", if (member.active) 1 else 0)
+            put("created_at", member.createdAt)
+        }
+        return writableDatabase.insertOrThrow("members", null, values) != -1L
+    }
+
+    fun getMembers(branchId: String? = null): List<StoredMember> {
+        val cursor = readableDatabase.query(
+            "members", null,
+            if (branchId == null) null else "branch_id = ?",
+            if (branchId == null) null else arrayOf(branchId),
+            null, null, "full_name COLLATE NOCASE ASC"
+        )
+        val rows = mutableListOf<StoredMember>()
+        cursor.use {
+            while (it.moveToNext()) rows += StoredMember(
+                id = it.getString(it.getColumnIndexOrThrow("id")),
+                fullName = it.getString(it.getColumnIndexOrThrow("full_name")),
+                birthDate = it.getString(it.getColumnIndexOrThrow("birth_date")),
+                phone = it.getString(it.getColumnIndexOrThrow("phone")),
+                branchId = it.getString(it.getColumnIndexOrThrow("branch_id")),
+                category = it.getString(it.getColumnIndexOrThrow("category")),
+                active = it.getInt(it.getColumnIndexOrThrow("active")) == 1,
+                createdAt = it.getLong(it.getColumnIndexOrThrow("created_at"))
+            )
+        }
+        return rows
+    }
+
+    fun updateMemberStatus(memberId: String, active: Boolean): Boolean {
+        val values = ContentValues().apply { put("active", if (active) 1 else 0) }
+        return writableDatabase.update("members", values, "id = ?", arrayOf(memberId)) == 1
+    }
+
+    private fun createMembersTable(db: SQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS members (
+                id TEXT PRIMARY KEY NOT NULL,
+                full_name TEXT NOT NULL,
+                birth_date TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                branch_id TEXT NOT NULL,
+                category TEXT NOT NULL CHECK(category IN ('ATLET','PELATIH','PENGURUS')),
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at INTEGER NOT NULL
+            )
+        """.trimIndent())
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_members_branch_name ON members(branch_id, full_name)")
+    }
+
     companion object {
         private const val DATABASE_NAME = "bmw_team_local.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
     }
 }
