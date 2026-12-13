@@ -37,6 +37,7 @@ private data class RegistrationRow(
     val rejection: String? = null
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AthleteRegistrationHub(role: String) {
     var page by remember { mutableStateOf(RegistrationPage.OVERVIEW) }
@@ -49,7 +50,7 @@ fun AthleteRegistrationHub(role: String) {
     var applicantName by remember { mutableStateOf("") }
     var applicantBirth by remember { mutableStateOf("") }
     var applicantPhone by remember { mutableStateOf("") }
-    var applicantBranch by remember { mutableStateOf("Bangka Tengah") }
+    var applicantBranch by remember { mutableStateOf("Bangka") }
     var submittedMessage by remember { mutableStateOf<String?>(null) }
     val applications = remember {
         mutableStateListOf(
@@ -61,6 +62,11 @@ fun AthleteRegistrationHub(role: String) {
     val isCentral = role == "CENTRAL" || role.equals("Admin Pusat", true) || role.equals("Admin Provinsi", true)
     val isBranch = role == "BRANCH" || role.equals("Admin Cabang", true)
     val isApplicant = role == "ATHLETE" || role.equals("Anggota / Atlet", true)
+    val availableBranches = buildList {
+        if (branchBangka) add("Bangka")
+        if (branchBelitung) add("Belitung")
+        if (branchBabar) add("Bangka Barat")
+    }
 
     Column(Modifier.fillMaxSize().background(RegPaper)) {
         when (page) {
@@ -187,7 +193,7 @@ fun AthleteRegistrationHub(role: String) {
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = branchExpanded) }
                             )
                             ExposedDropdownMenu(expanded = branchExpanded, onDismissRequest = { branchExpanded = false }) {
-                                listOf("Bangka Tengah", "Belitung", "Bangka Barat").forEach { branch ->
+                                availableBranches.forEach { branch ->
                                     DropdownMenuItem(text = { Text(branch) }, onClick = { applicantBranch = branch; branchExpanded = false })
                                 }
                             }
