@@ -670,6 +670,256 @@ app.patch("/members/:id/status", authenticate, allowRoles("CENTRAL", "BRANCH"), 
   }
 });
 
+
+function financeBranchScope(req, requestedBranchId) {
+  if (req.user.role === "BRANCH") return req.user.branchId;
+  return requestedBranchId || null;
+}
+
+app.get("/finance/cash", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { year, month, type } = req.query;
+  if ((year !== undefined && !/^\\d{4}$/.test(year)) ||
+      (month !== undefined && (!/^\\d{1,2}$/.test(month) || Number(month) < 1 || Number(month) > 12)) ||
+      (type !== undefined && !["INCOME", "EXPENSE"].includes(type))) {
+    return fail(res, 400, "INVALID_FILTER", "Filter laporan kas tidak valid.");
+  }
+  const branchId = financeBranchScope(req, req.query.branchId);
+  if (req.user.role === "CENTRAL" && req.query.branchId && !validUuid(req.query.branchId)) {
+    return fail(res, 400, "INVALID_BRANCH", "ID cabang tidak valid.");
+  }
+  const params = [];
+  const where = [];
+  if (branchId) where.push("c.branch_id=$" + (params.push(branchId)));
+  if (year) where.push("EXTRACT(YEAR FROM c.occurred_on)=$" + (params.push(Number(year))));
+  if (month) where.push("EXTRACT(MONTH FROM c.occurred_on)=$" + (params.push(Number(month))));
+  if (type) where.push("c.entry_type=$" + (params.push(type)));
+  try {
+    const result = await pool.query(`
+      SELECT c.id, c.branch_id AS "branchId", b.name AS "branchName",
+        c.entry_type AS type, c.description, c.source, c.amount,
+        c.occurred_on AS "occurredOn", c.created_at AS "createdAt"
+      FROM cash_transactions c JOIN branches b ON b.id=c.branch_id
+      ${where.length ? "WHERE " + where.join(" AND ") : ""}
+      ORDER BY c.occurred_on DESC, c.created_at DESC
+    `, params);
+    const totals = result.rows.reduce((a, row) => {
+      const amount = Number(row.amount);
+      if (row.type === "INCOME") a.income += amount;
+      else a.expense += amount;
+      return a;
+    }, { income: 0, expense: 0 });
+    return res.json({ entries: result.rows, totals: { ...totals, balance: totals.income - totals.expense } });
+  } catch (error) {
+    console.error("cash_list_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Laporan kas belum dapat dimuat.");
+  }
+});
+
+app.post("/finance/cash", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { branchId: requestedBranchId, type, description, source, amount, occurredOn } = req.body || {};
+  const branchId = financeBranchScope(req, requestedBranchId);
+  if (!branchId || !validUuid(branchId) || !["INCOME", "EXPENSE"].includes(type) ||
+      !validText(description, 180) || !Number.isSafeInteger(amount) || amount <= 0 ||
+      (source != null && (typeof source !== "string" || source.length > 120)) ||
+      (occurredOn != null && !validDateOnly(occurredOn))) {
+    return fail(res, 400, "INVALID_CASH_ENTRY", "Data transaksi kas tidak valid atau cabang belum dipilih.");
+  }
+  try {
+    const result = await pool.query(`
+      INSERT INTO cash_transactions(branch_id, recorded_by, entry_type, description, source, amount, occurred_on)
+      SELECT b.id, $2, $3, $4, $5, $6, COALESCE($7::date, CURRENT_DATE)
+      FROM branches b WHERE b.id=$1 AND b.is_active=TRUE
+      RETURNING id, branch_id AS "branchId", entry_type AS type, description, source, amount,
+        occurred_on AS "occurredOn", created_at AS "createdAt"
+    `, [branchId, req.user.sub, type, description.trim(), source?.trim() || null, amount, occurredOn || null]);
+    if (!result.rowCount) return fail(res, 400, "INVALID_BRANCH", "Cabang tidak aktif atau tidak ditemukan.");
+    await pool.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'CASH_ENTRY_CREATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ entryId: result.rows[0].id, branchId, type, amount })]
+    );
+    return res.status(201).json({ entry: result.rows[0] });
+  } catch (error) {
+    console.error("cash_create_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Transaksi kas belum dapat disimpan.");
+  }
+});
+
+app.get("/finance/dues/settings", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const branchId = financeBranchScope(req, req.query.branchId);
+  if (req.user.role === "CENTRAL" && req.query.branchId && !validUuid(req.query.branchId)) {
+    return fail(res, 400, "INVALID_BRANCH", "ID cabang tidak valid.");
+  }
+  try {
+    const result = await pool.query(`
+      SELECT s.branch_id AS "branchId", b.name AS "branchName",
+        s.monthly_amount AS "monthlyAmount", s.updated_at AS "updatedAt"
+      FROM branch_dues_settings s JOIN branches b ON b.id=s.branch_id
+      ${branchId ? "WHERE s.branch_id=$1" : ""}
+      ORDER BY b.name
+    `, branchId ? [branchId] : []);
+    return res.json({ settings: result.rows });
+  } catch (error) {
+    console.error("dues_settings_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Pengaturan iuran belum dapat dimuat.");
+  }
+});
+
+app.put("/finance/dues/settings", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { branchId: requestedBranchId, monthlyAmount } = req.body || {};
+  const branchId = financeBranchScope(req, requestedBranchId);
+  if (!branchId || !validUuid(branchId) || !Number.isSafeInteger(monthlyAmount) || monthlyAmount < 0) {
+    return fail(res, 400, "INVALID_DUES_AMOUNT", "Cabang atau nominal iuran tidak valid.");
+  }
+  try {
+    const result = await pool.query(`
+      INSERT INTO branch_dues_settings(branch_id, monthly_amount, updated_by)
+      SELECT id, $2, $3 FROM branches WHERE id=$1 AND is_active=TRUE
+      ON CONFLICT (branch_id) DO UPDATE
+      SET monthly_amount=EXCLUDED.monthly_amount, updated_by=EXCLUDED.updated_by, updated_at=NOW()
+      RETURNING branch_id AS "branchId", monthly_amount AS "monthlyAmount", updated_at AS "updatedAt"
+    `, [branchId, monthlyAmount, req.user.sub]);
+    if (!result.rowCount) return fail(res, 400, "INVALID_BRANCH", "Cabang tidak aktif atau tidak ditemukan.");
+    await pool.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'DUES_RATE_UPDATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ branchId, monthlyAmount })]
+    );
+    return res.json({ setting: result.rows[0] });
+  } catch (error) {
+    console.error("dues_settings_update_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Nominal iuran belum dapat diperbarui.");
+  }
+});
+
+app.get("/finance/dues", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { year, month, status } = req.query;
+  if (!/^\\d{4}$/.test(String(year || "")) ||
+      !/^\\d{1,2}$/.test(String(month || "")) || Number(month) < 1 || Number(month) > 12 ||
+      (status !== undefined && !["UNPAID", "PARTIAL", "PAID"].includes(status))) {
+    return fail(res, 400, "INVALID_FILTER", "Periode atau status iuran tidak valid.");
+  }
+  const branchId = financeBranchScope(req, req.query.branchId);
+  if (req.user.role === "CENTRAL" && req.query.branchId && !validUuid(req.query.branchId)) {
+    return fail(res, 400, "INVALID_BRANCH", "ID cabang tidak valid.");
+  }
+  const params = [Number(year), Number(month)];
+  let where = "WHERE d.period_year=$1 AND d.period_month=$2";
+  if (branchId) { params.push(branchId); where += " AND d.branch_id=$3"; }
+  if (status) {
+    const idx = params.push(status);
+    where += status === "PAID" ? " AND d.amount_paid=d.amount_due" :
+      status === "PARTIAL" ? " AND d.amount_paid>0 AND d.amount_paid<d.amount_due" :
+      " AND d.amount_paid=0";
+  }
+  try {
+    const result = await pool.query(`
+      SELECT d.id, d.member_id AS "memberId", m.full_name AS "memberName",
+        d.branch_id AS "branchId", b.name AS "branchName", d.period_year AS year,
+        d.period_month AS month, d.amount_due AS "amountDue", d.amount_paid AS "amountPaid",
+        CASE WHEN d.amount_paid=d.amount_due THEN 'PAID'
+          WHEN d.amount_paid>0 THEN 'PARTIAL' ELSE 'UNPAID' END AS status,
+        d.payment_method AS "paymentMethod", d.paid_at AS "paidAt",
+        d.adjustment_reason AS "adjustmentReason"
+      FROM member_dues d JOIN members m ON m.id=d.member_id JOIN branches b ON b.id=d.branch_id
+      ${where} ORDER BY m.full_name
+    `, params);
+    return res.json({ dues: result.rows });
+  } catch (error) {
+    console.error("dues_list_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Rekap iuran belum dapat dimuat.");
+  }
+});
+
+app.post("/finance/dues/charges", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { memberId, year, month, amount, adjustmentReason } = req.body || {};
+  if (!validUuid(memberId) || !Number.isInteger(year) || year < 2000 || year > 2200 ||
+      !Number.isInteger(month) || month < 1 || month > 12 ||
+      (amount != null && (!Number.isSafeInteger(amount) || amount < 0)) ||
+      (adjustmentReason != null && (typeof adjustmentReason !== "string" || adjustmentReason.length > 300))) {
+    return fail(res, 400, "INVALID_DUES_CHARGE", "Data tagihan iuran tidak valid.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const member = await client.query("SELECT id, branch_id FROM members WHERE id=$1 AND is_active=TRUE FOR SHARE", [memberId]);
+    if (!member.rowCount || (req.user.role === "BRANCH" && String(member.rows[0].branch_id) !== String(req.user.branchId))) {
+      await client.query("ROLLBACK");
+      return fail(res, 404, "MEMBER_NOT_FOUND", "Anggota tidak ditemukan pada cabang yang dapat diakses.");
+    }
+    const branchId = member.rows[0].branch_id;
+    const rate = await client.query("SELECT monthly_amount FROM branch_dues_settings WHERE branch_id=$1", [branchId]);
+    const standardAmount = Number(rate.rows[0]?.monthly_amount ?? 0);
+    const amountDue = amount ?? standardAmount;
+    if (amount !== undefined && amount !== standardAmount && !validText(adjustmentReason, 300)) {
+      await client.query("ROLLBACK");
+      return fail(res, 400, "ADJUSTMENT_REASON_REQUIRED", "Alasan penyesuaian iuran wajib diisi.");
+    }
+    const created = await client.query(`
+      INSERT INTO member_dues(member_id, branch_id, period_year, period_month, amount_due, adjustment_reason, adjusted_by, created_by)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$7)
+      ON CONFLICT (member_id, period_year, period_month) DO NOTHING
+      RETURNING id, member_id AS "memberId", branch_id AS "branchId",
+        period_year AS year, period_month AS month, amount_due AS "amountDue", amount_paid AS "amountPaid"
+    `, [memberId, branchId, year, month, amountDue, amount !== undefined && amount !== standardAmount ? adjustmentReason.trim() : null, req.user.sub]);
+    if (!created.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 409, "DUES_ALREADY_EXISTS", "Tagihan anggota untuk bulan tersebut sudah dibuat.");
+    }
+    await client.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'DUES_CHARGE_CREATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ duesId: created.rows[0].id, memberId, branchId, year, month, amountDue })]
+    );
+    await client.query("COMMIT");
+    return res.status(201).json({ due: created.rows[0] });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("dues_charge_create_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Tagihan iuran belum dapat dibuat.");
+  } finally {
+    client.release();
+  }
+});
+
+app.post("/finance/dues/:id/payment", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { amount, method } = req.body || {};
+  if (!validUuid(req.params.id) || !Number.isSafeInteger(amount) || amount <= 0 ||
+      !["CASH", "TRANSFER", "EWALLET"].includes(method)) {
+    return fail(res, 400, "INVALID_PAYMENT", "Nominal atau metode pembayaran tidak valid.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const found = await client.query("SELECT * FROM member_dues WHERE id=$1 FOR UPDATE", [req.params.id]);
+    const due = found.rows[0];
+    if (!due || (req.user.role === "BRANCH" && String(due.branch_id) !== String(req.user.branchId))) {
+      await client.query("ROLLBACK");
+      return fail(res, 404, "DUES_NOT_FOUND", "Tagihan tidak ditemukan pada cabang yang dapat diakses.");
+    }
+    if (Number(due.amount_paid) + amount > Number(due.amount_due)) {
+      await client.query("ROLLBACK");
+      return fail(res, 409, "OVERPAYMENT", "Pembayaran melebihi sisa tagihan.");
+    }
+    const updated = await client.query(`
+      UPDATE member_dues SET amount_paid=amount_paid+$2, payment_method=$3,
+        paid_at=CASE WHEN amount_paid+$2=amount_due THEN NOW() ELSE paid_at END
+      WHERE id=$1
+      RETURNING id, amount_due AS "amountDue", amount_paid AS "amountPaid",
+        payment_method AS "paymentMethod", paid_at AS "paidAt"
+    `, [req.params.id, amount, method]);
+    await client.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'DUES_PAYMENT_RECORDED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ duesId: req.params.id, amount, method })]
+    );
+    await client.query("COMMIT");
+    return res.json({ due: updated.rows[0] });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("dues_payment_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Pembayaran iuran belum dapat dicatat.");
+  } finally {
+    client.release();
+  }
+});
+
 app.use((error, _req, res, _next) => {
   console.error("unhandled_api_error", error.message);
   fail(res, 500, "INTERNAL_ERROR", "Terjadi kesalahan pada server.");
