@@ -2,7 +2,7 @@ package id.bmwteam.management.operations
 enum class LedgerType { INCOME, EXPENSE }
 enum class DuesStatus { PAID, UNPAID }
 data class CashEntry(val id:String,val description:String,val amount:Long,val type:LedgerType,val branchId:String,val year:Int,val month:Int)
-data class DuesRecord(val memberId:String,val memberName:String,val branchId:String,val year:Int,val month:Int,val amount:Long,val status:DuesStatus)
+data class DuesRecord(val memberId:String,val memberName:String,val branchId:String,val year:Int,val month:Int,val amount:Long,val status:DuesStatus,val paymentMethod:String?=null)
 object OperationsRules {
  fun cashBalance(rows:List<CashEntry>,branch:String?=null)=rows.filter{branch==null||it.branchId==branch}.sumOf{if(it.type==LedgerType.INCOME)it.amount else -it.amount}
  fun canManageCash(role:String)=role=="CENTRAL"||role=="BRANCH"
