@@ -21,6 +21,7 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 - `GET /health` — API/database health.
 - `GET /branches` — Central Admin sees all branches; Branch Admin sees only its own branch.
 - `POST /branches` — Central Admin creates a branch.
+- `PATCH /branches/:id` — Central Admin updates a branch name or active status; deactivated branches are removed from the registration allowlist and their users cannot log in.
 - `POST /branches/:id/admin` — Central Admin creates the branch's single Admin Cabang account; password is stored as a bcrypt hash.
 - `POST /auth/login` — verifies an active account and issues an 8-hour token.
 - `GET /registration/settings` — public registration availability and active allowed branches.
