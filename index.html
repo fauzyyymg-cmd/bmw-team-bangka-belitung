@@ -154,13 +154,38 @@ body:before{
   .hero:before{width:82vw;right:-23%;top:42%;opacity:.14}
 }
 
+
+/* NAVIGATION VISIBILITY FIX */
+@media(max-width:680px){
+  header{z-index:1000}
+  .nav-wrap{position:relative}
+  #mainNav{
+    position:fixed!important;top:72px!important;left:0!important;right:0!important;
+    width:100%!important;display:none!important;visibility:hidden;opacity:0;
+    padding:14px 20px 20px!important;background:#101d35!important;
+    border-top:1px solid #e0bd70!important;border-bottom:2px solid #e0bd70!important;
+    box-shadow:0 18px 30px rgba(0,0,0,.28);flex-direction:column!important;
+    align-items:stretch!important;gap:0!important;z-index:1001;
+  }
+  #mainNav.open{display:flex!important;visibility:visible;opacity:1}
+  #mainNav a{display:block!important;width:100%;padding:13px 8px!important;
+    color:#fffdf7!important;font-size:14px!important;line-height:1.4;
+    text-align:left;border-bottom:1px solid rgba(224,189,112,.2)!important}
+  #mainNav a:hover,#mainNav a:focus{color:#e0bd70!important;background:rgba(224,189,112,.08)}
+  #mainNav .nav-cta{margin-top:10px!important;text-align:center!important;
+    border:1px solid #e0bd70!important;color:#e0bd70!important}
+  .menu-btn{position:relative;z-index:1002;cursor:pointer;min-width:44px;min-height:42px}
+}
+@media(min-width:681px){
+  #mainNav{display:flex!important;visibility:visible!important;opacity:1!important}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap nav-wrap">
 <a class="brand" href="#beranda" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a>
-<button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false">☰</button>
-<nav id="mainNav"><a href="#profil">Profil</a><a href="#atlet">Atlet</a><a href="#pelatih">Pelatih</a><a href="#pembinaan">Pembinaan</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a class="nav-cta" href="#kontak">Bergabung ↗</a></nav>
+<button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button>
+<nav id="mainNav" aria-label="Navigasi utama"><a href="#beranda">Beranda</a><a href="#profil">Profil</a><a href="#atlet">Atlet</a><a href="#pelatih">Pelatih</a><a href="#pembinaan">Pembinaan</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a class="nav-cta" href="#kontak">Kontak / Bergabung ↗</a></nav>
 </div></header>
 <main>
 <section class="hero" id="beranda"><div class="wrap"><div class="hero-content">
