@@ -391,7 +391,7 @@ a{transition-color:.2s}
 .profile-branch-logo{width:38px;height:38px;aspect-ratio:1/1;object-fit:contain;padding:2px;background:transparent;border:1px solid rgba(143,197,244,.5);border-radius:50%;filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
 .profile-branch-logo[hidden]{display:none}
 .athlete-branch{display:flex;align-items:center;gap:8px}
-.athlete-branch-logo{width:28px;height:28px;aspect-ratio:1/1;object-fit:contain;object-position:center;flex:0 0 28px;padding:0;background:#fff;border:1px solid rgba(143,197,244,.48);border-radius:50%;filter:none!important;-webkit-filter:none!important;opacity:1!important;mix-blend-mode:normal!important;transform:none!important;display:block}
+.athlete-branch-logo-wrap{width:32px;height:32px;flex:0 0 32px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(143,197,244,.62);border-radius:50%;background:#fff;padding:3px;box-sizing:border-box}.athlete-branch-logo{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;padding:0;margin:0;border:0;border-radius:0;background:transparent;filter:none!important;-webkit-filter:none!important;opacity:1!important;mix-blend-mode:normal!important;transform:none!important}
 </style>
 <style id="bmw-athlete-card-compact-spacing">
 .athlete-info{min-height:0!important}
@@ -462,7 +462,7 @@ a{transition-color:.2s}
    const old=info.querySelector("p");if(old)old.remove();
    const branchLine=document.createElement("div");branchLine.className="athlete-branch";
    const assignedBranch=branchLogos[r.branchKey||""];
-   if(assignedBranch){const logo=document.createElement("img");logo.src=assignedBranch.logo;logo.alt="";logo.className="athlete-branch-logo";branchLine.appendChild(logo);}
+   if(assignedBranch){const logoWrap=document.createElement("span");logoWrap.className="athlete-branch-logo-wrap";const logo=document.createElement("img");logo.src=assignedBranch.logo;logo.alt="";logo.className="athlete-branch-logo";logoWrap.appendChild(logo);branchLine.appendChild(logoWrap);}
    const branchText=document.createElement("span");branchText.textContent=assignedBranch?assignedBranch.name:"Belum dilengkapi";branchLine.appendChild(branchText);info.appendChild(branchLine);
    const status=document.createElement("span");status.className="athlete-status";status.textContent=r.status;info.appendChild(status);
    const hint=document.createElement("div");hint.className="athlete-profile-link";hint.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.1-5.5 7-5.5s6.3 2 7 5.5"></path></svg><span>Lihat Profil</span>';info.appendChild(hint);
