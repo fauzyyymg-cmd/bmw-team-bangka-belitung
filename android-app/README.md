@@ -1,26 +1,25 @@
 # BMW TEAM BANGKA BELITUNG — Android Native
 
-Aplikasi Android Native menggunakan Kotlin dan Jetpack Compose. Proyek ini berada di folder `android-app/` agar website yang sudah ada di root repository tidak terganggu.
+Aplikasi Android Native menggunakan Kotlin dan Jetpack Compose. Proyek berada di folder `android-app/` agar website yang ada di root repository tidak terganggu.
 
-## Fondasi saat ini
-- Struktur proyek Android Gradle.
-- Tema visual awal navy, cream, dan gold.
-- Kerangka login dengan pilihan jenis akun: Admin Pusat, Admin Cabang, Pelatih, Anggota/Atlet.
-- Navigasi bawah empat menu: Absensi, Uang Kas, Iuran, Anggota.
-- Kerangka layar awal tiap menu.
+## Fondasi
+- Kerangka login dengan pilihan Admin Pusat, Admin Cabang, Pelatih, dan Anggota/Atlet.
+- Navigasi utama: Absensi, Uang Kas, Iuran, Anggota.
+- Tema awal navy, cream, dan gold.
 
-## Alur pendaftaran atlet — model domain awal
-Pendaftaran melalui link/QR yang dibuat Admin Pusat/Provinsi menggunakan dua tahap persetujuan:
-1. Calon atlet mengirim formulir dan memilih cabang yang dibuka untuk pendaftaran.
-2. Admin Cabang dari cabang terpilih memeriksa dan menyetujui/menolak.
-3. Jika disetujui, pengajuan masuk antrean Admin Pusat/Provinsi.
-4. Admin Pusat/Provinsi memberi persetujuan akhir atau menolak.
-5. Akun hanya boleh diaktifkan setelah kedua persetujuan tercatat. Penolakan menyimpan identitas peninjau dan alasan.
+## Pendaftaran atlet — layar prototipe
+- Admin Pusat: pengaturan cabang yang ditampilkan pada formulir, status buka/tutup, input URL pendaftaran, dan pratinjau QR dari URL.
+- Calon atlet: formulir nama, tanggal lahir, nomor WhatsApp, dan pilihan cabang aktif.
+- Admin Cabang: antrean persetujuan tahap pertama.
+- Admin Pusat: antrean persetujuan akhir setelah lolos tahap cabang.
+- Model domain menolak persetujuan pusat sebelum persetujuan cabang dan menyimpan identitas serta alasan penolakan.
+- Akun hanya memenuhi syarat aktivasi setelah dua persetujuan tercatat.
+- Unit test untuk aturan transisi persetujuan sudah ditambahkan.
 
-Implementasi saat ini baru berupa model alur Kotlin dan unit test untuk aturan transisi. Belum ada layar antrean admin, formulir pendaftaran, generator QR/link, autentikasi, database, atau penyimpanan persetujuan secara permanen.
+## Batasan penting — belum siap operasional
+Layar pendaftaran dan antrean saat ini masih prototipe lokal dengan data contoh. Formulir belum dikirim ke server, aksi persetujuan belum tersimpan ke database, belum ada autentikasi/otorisasi server, dan belum ada akun yang benar-benar dibuat atau diaktifkan. QR hanya dapat dipratinjau dari URL publik yang dimasukkan manual; belum ada layanan backend yang menerbitkan URL pendaftaran, penyimpanan konfigurasi cabang, unduh/berbagi QR, atau validasi token pendaftaran.
 
-## Status fondasi dan batasan
-Login saat ini hanya kerangka UI lokal, belum melakukan autentikasi nyata. Belum ada backend/database, pembuatan akun, QR scanner/generator, tautan absensi, transaksi, atau sinkronisasi. Seluruh fitur operasional perlu dibangun dan diuji sebelum aplikasi dipakai.
+Login yang tersedia juga masih kerangka UI lokal, bukan autentikasi nyata. Fitur Absensi, Kas, dan Iuran belum terhubung ke backend.
 
 ## Build
-Buka folder `android-app` melalui Android Studio, gunakan JDK 17, lalu sinkronkan Gradle dan jalankan konfigurasi app. Unit test tersedia pada source set `app/src/test`.
+Buka folder `android-app` melalui Android Studio dengan JDK 17, sinkronkan Gradle, lalu jalankan konfigurasi app. Unit test berada di `app/src/test`.
