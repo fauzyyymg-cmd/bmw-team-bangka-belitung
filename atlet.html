@@ -1189,8 +1189,10 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";};
  const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  document.querySelectorAll(".athlete-card").forEach((card,index)=>{
-  const r=records[index];if(!r)return;
-  card.dataset.recordIndex=String(index);
+  const cardName=card.querySelector(".athlete-info h3")?.textContent?.trim()||card.querySelector("img")?.alt?.trim()||"";
+  const recordIndex=records.findIndex(item=>item.name===cardName);
+  const r=records[recordIndex];if(!r)return;
+  card.dataset.recordIndex=String(recordIndex);
   card.setAttribute("role","button");card.setAttribute("tabindex","0");card.setAttribute("aria-label","Lihat profil "+r.name);
   const info=card.querySelector(".athlete-info");
   if(info){
