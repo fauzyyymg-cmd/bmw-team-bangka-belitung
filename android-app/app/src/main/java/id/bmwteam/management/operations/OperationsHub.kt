@@ -56,7 +56,7 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  val rows=remember{mutableStateListOf<CashEntry>()};val can=OperationsRules.canManageCash(role)
  LaunchedEffect(db){val data=withContext(Dispatchers.IO){db.getCashEntries()};rows.clear();rows.addAll(data)}
  LazyColumn(Modifier.fillMaxSize().background(P).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(bottom=20.dp)){
- item{Text("Uang Kas",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Pemasukan dan pengeluaran tersimpan lokal.",color=M);Panel("Saldo seluruh data lokal",money(OperationsRules.cashBalance(rows)))}
+ item{val today=LocalDate.now();Text("Uang Kas",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Pemasukan dan pengeluaran tersimpan lokal.",color=M);Panel("Saldo bulan ini",money(OperationsRules.cashBalance(rows,year=today.year,month=today.monthValue)));Panel("Pemasukan tahun ini",money(OperationsRules.cashIncome(rows,today.year)));Panel("Pengeluaran tahun ini",money(OperationsRules.cashExpense(rows,today.year)))}
  if(can)item{
  Text("Catat transaksi",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=N)
  Row{FilterChip(income,{income=true},label={Text("Pemasukan")});Spacer(Modifier.width(8.dp));FilterChip(!income,{income=false},label={Text("Pengeluaran")})}
@@ -76,7 +76,7 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  val rows=remember{mutableStateListOf<DuesRecord>()};val date=LocalDate.now();val can=OperationsRules.canManageCash(role);val value=nominal.toLongOrNull()?:0L
  LaunchedEffect(db){val data=withContext(Dispatchers.IO){db.getDuesRecords()};rows.clear();rows.addAll(data)}
  LazyColumn(Modifier.fillMaxSize().background(P).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp),contentPadding=PaddingValues(bottom=20.dp)){
- item{Text("Iuran Anggota",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Iuran bulanan dan status pembayaran.",color=M);Panel("Tunggakan bulan ini",money(OperationsRules.duesOutstanding(rows,date.year,date.monthValue)))}
+ item{Text("Iuran Anggota",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Iuran bulanan dan status pembayaran.",color=M);Panel("Tunggakan bulan ini",money(OperationsRules.duesOutstanding(rows,date.year,date.monthValue)));Panel("Total tunggakan tahun ini",money(OperationsRules.duesOutstandingForYear(rows,date.year)))}
  if(can)item{
  Text("Pengaturan nominal",fontSize=18.sp,fontWeight=FontWeight.SemiBold,color=N)
  OutlinedTextField(nominal,{nominal=it.filter(Char::isDigit)},Modifier.fillMaxWidth(),label={Text("Iuran bulanan Rp")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),singleLine=true)
