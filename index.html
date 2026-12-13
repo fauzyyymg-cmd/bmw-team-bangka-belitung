@@ -274,52 +274,45 @@ header .brand-mark img{
 
 
 
-/* DOKUMENTASI — JAGA WAJAH DAN AREA TUBUH TETAP TERLIHAT */
-.event-gallery-track a{background:#0b1629!important;display:grid!important;place-items:center!important}
-.event-gallery-track img,
-.event-gallery-track img.gallery-portrait,
-.event-gallery-track img.gallery-nonlandscape{
-  width:100%!important;height:100%!important;
-  object-fit:contain!important;object-position:center center!important;
+/* SECTION 06 / MOMENTS — FOTO UTUH TANPA CROP, RASIO ASLI */
+#galeri .event-gallery-track{
+  display:flex;
+  align-items:center;
+}
+#galeri .event-gallery-track a{
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0;
+  overflow:hidden;
   background:#0b1629!important;
+  border:1px solid rgba(224,189,112,.45);
 }
-
-
-/* DOKUMENTASI — KARTU SERAGAM DAN KECEPATAN MARQUEE KONSISTEN */
-.event-gallery-track:not(.event-gallery-track-single){
-  gap:12px!important;
-  animation-name:eventGalleryMove!important;
-  animation-timing-function:linear!important;
-  animation-duration:var(--gallery-duration,30s)!important;
-}
-.event-gallery-track:not(.event-gallery-track-single) a,
-.event-gallery-track:not(.event-gallery-track-single) a:has(img.gallery-portrait){
-  flex:0 0 clamp(240px,28vw,320px)!important;
-  width:clamp(240px,28vw,320px)!important;
-  height:clamp(170px,19vw,215px)!important;
-  display:grid!important;
-  place-items:center!important;
-  overflow:hidden!important;
-  background:#0b1629!important;
-}
-.event-gallery-track:not(.event-gallery-track-single) img{
+#galeri .event-gallery-track img{
   display:block!important;
-  position:static!important;
-  width:100%!important;height:100%!important;
+  flex:0 0 auto!important;
+  height:320px!important;
+  width:auto!important;
+  max-width:none!important;
   object-fit:contain!important;
   object-position:center center!important;
   background:#0b1629!important;
 }
-@keyframes eventGalleryMove{
-  from{transform:translateX(0)}
-  to{transform:translateX(-50%)}
+#galeri .event-gallery-track-single{
+  align-items:center!important;
+  justify-content:center!important;
+}
+#galeri .event-gallery-track-single a{
+  flex:0 0 auto!important;
+  width:auto!important;
+  height:auto!important;
 }
 @media(max-width:680px){
-  .event-gallery-track:not(.event-gallery-track-single){gap:9px!important}
-  .event-gallery-track:not(.event-gallery-track-single) a,
-  .event-gallery-track:not(.event-gallery-track-single) a:has(img.gallery-portrait){
-    flex:0 0 72vw!important;width:72vw!important;height:48vw!important;
-  }
+  #galeri .event-gallery-track{align-items:center}
+  #galeri .event-gallery-track img{height:220px!important}
 }
 
 </style></head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="hero" id="beranda" aria-labelledby="hero-title"><div class="wrap hero-grid"><div class="hero-content"><div class="hero-label">00 / PENCAK SILAT · BANGKA BELITUNG</div><h1 id="hero-title">DISIPLIN BERLATIH,<span class="gold">SIAP MENGUKIR PRESTASI.</span></h1><p class="hero-copy">BMW Team Bangka Belitung merupakan wadah pembinaan atlet pencak silat prestasi di Kepulauan Bangka Belitung.</p><div class="actions"><a class="btn btn-primary" href="#kontak">Bergabung <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="prestasi.html">Lihat Prestasi <span aria-hidden="true">↗</span></a></div><div class="hero-meta" aria-label="Informasi singkat tim"><div><strong>2024–2026</strong><span>Rekam dokumentasi</span></div><div><strong>06</strong><span>Kejuaraan terdokumentasi</span></div><div><strong>PENCAK SILAT</strong><span>Fokus pembinaan</span></div></div></div><div class="hero-emblem" aria-label="Logo resmi BMW Team Bangka Belitung"><img src="logo-bmw-v1.png" alt="Logo resmi BMW Team Bangka Belitung"></div></div></section><section id="galeri"><div class="wrap"><div class="section-head reveal"><div><div class="section-tag">06 / Dokumentasi</div><h2>Dokumentasi<br>perjalanan tim.</h2></div><p>Galeri latihan, kejuaraan, kebersamaan, dan kegiatan BMW Team Bangka Belitung.</p></div>
@@ -329,8 +322,8 @@ header .brand-mark img{
 <div class="event-gallery-window"><div class="event-gallery-track">
 <a href="ipsi-cup-bateng.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng.jpg" alt="IPSI Cup Bupati Bangka Tengah 2026" loading="lazy"></a>
 <a href="ipsi-cup-bateng2.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng2.jpg" alt="IPSI Cup Bupati Bangka Tengah 2026" loading="lazy"></a>
-<a href="ipsi-cup-bateng.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="ipsi-cup-bateng.jpg" alt="" loading="lazy"></a>
-<a href="ipsi-cup-bateng2.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="ipsi-cup-bateng2.jpg" alt="" loading="lazy"></a>
+<a href="ipsi-cup-bateng.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="ipsi-cup-bateng.jpg" alt="" loading="lazy"></a>
+<a href="ipsi-cup-bateng2.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="ipsi-cup-bateng2.jpg" alt="" loading="lazy"></a>
 </div></div></article>
 <article class="event-gallery-card reveal" aria-label="Bangka Belitung Pencak Silat Championship 2025">
 <div class="event-gallery-heading"><h3>BANGKA BELITUNG PENCAK SILAT CHAMPIONSHIP</h3><span>2025</span></div>
@@ -338,9 +331,9 @@ header .brand-mark img{
 <a href="bbpsc.jpg" target="_blank" rel="noopener"><img src="bbpsc.jpg" alt="Bangka Belitung Pencak Silat Championship 2025" loading="lazy"></a>
 <a href="bbpsc3.jpg" target="_blank" rel="noopener"><img src="bbpsc3.jpg" alt="Bangka Belitung Pencak Silat Championship 2025" loading="lazy"></a>
 <a href="bbpsc4.jpg" target="_blank" rel="noopener"><img src="bbpsc4.jpg" alt="Bangka Belitung Pencak Silat Championship 2025" loading="lazy"></a>
-<a href="bbpsc.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc.jpg" alt="" loading="lazy"></a>
-<a href="bbpsc3.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc3.jpg" alt="" loading="lazy"></a>
-<a href="bbpsc4.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc4.jpg" alt="" loading="lazy"></a>
+<a href="bbpsc.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="bbpsc.jpg" alt="" loading="lazy"></a>
+<a href="bbpsc3.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="bbpsc3.jpg" alt="" loading="lazy"></a>
+<a href="bbpsc4.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="bbpsc4.jpg" alt="" loading="lazy"></a>
 </div></div></article>
 <article class="event-gallery-card reveal" aria-label="Kejuaraan Kota Pangkalpinang 2025">
 <div class="event-gallery-heading"><h3>KEJUARAAN KOTA PANGKALPINANG</h3><span>2025</span></div>
@@ -348,17 +341,17 @@ header .brand-mark img{
 <a href="kejurkot-pkp.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp.jpg" alt="Kejuaraan Kota Pangkalpinang 2025" loading="lazy"></a>
 <a href="kejurkot-pkp2.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp2.jpg" alt="Kejuaraan Kota Pangkalpinang 2025" loading="lazy"></a>
 <a href="kejurkot-pkp3.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp3.jpg" alt="Kejuaraan Kota Pangkalpinang 2025" loading="lazy"></a>
-<a href="kejurkot-pkp.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="kejurkot-pkp.jpg" alt="" loading="lazy"></a>
-<a href="kejurkot-pkp2.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="kejurkot-pkp2.jpg" alt="" loading="lazy"></a>
-<a href="kejurkot-pkp3.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="kejurkot-pkp3.jpg" alt="" loading="lazy"></a>
+<a href="kejurkot-pkp.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="kejurkot-pkp.jpg" alt="" loading="lazy"></a>
+<a href="kejurkot-pkp2.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="kejurkot-pkp2.jpg" alt="" loading="lazy"></a>
+<a href="kejurkot-pkp3.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="kejurkot-pkp3.jpg" alt="" loading="lazy"></a>
 </div></div></article>
 <article class="event-gallery-card reveal" aria-label="SMI Cup Bangka Barat 2024">
 <div class="event-gallery-heading"><h3>SMI CUP BANGKA BARAT</h3><span>2024</span></div>
 <div class="event-gallery-window"><div class="event-gallery-track">
 <a href="smi-cup-babar.jpg" target="_blank" rel="noopener"><img src="smi-cup-babar.jpg" alt="SMI Cup Bangka Barat 2024" loading="lazy"></a>
 <a href="smibabar.jpg" target="_blank" rel="noopener"><img src="smibabar.jpg" alt="SMI Cup Bangka Barat 2024" loading="lazy"></a>
-<a href="smi-cup-babar.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="smi-cup-babar.jpg" alt="" loading="lazy"></a>
-<a href="smibabar.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="smibabar.jpg" alt="" loading="lazy"></a>
+<a href="smi-cup-babar.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="smi-cup-babar.jpg" alt="" loading="lazy"></a>
+<a href="smibabar.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img aria-hidden="true" src="smibabar.jpg" alt="" loading="lazy"></a>
 </div></div></article>
 <article class="event-gallery-card reveal" aria-label="SMP Negeri 6 Toboali Cup 2024">
 <div class="event-gallery-heading"><h3>SMP NEGERI 6 TOBOALI CUP</h3><span>2024</span></div>
