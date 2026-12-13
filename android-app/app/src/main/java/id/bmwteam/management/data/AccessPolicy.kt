@@ -4,6 +4,12 @@ object AccessPolicy {
     fun canManageFinance(role: AccountRole): Boolean =
         role == AccountRole.CENTRAL || role == AccountRole.BRANCH
 
+    fun canManageMembers(role: AccountRole): Boolean =
+        role == AccountRole.CENTRAL || role == AccountRole.BRANCH
+
+    fun canViewMemberDirectory(role: AccountRole): Boolean =
+        role == AccountRole.CENTRAL || role == AccountRole.BRANCH || role == AccountRole.COACH
+
     fun canCreateAttendance(role: AccountRole): Boolean =
         role == AccountRole.CENTRAL || role == AccountRole.BRANCH || role == AccountRole.COACH
 
@@ -17,7 +23,8 @@ object AccessPolicy {
         role == AccountRole.CENTRAL
 
     fun canAccessBranch(session: AuthenticatedSession, requestedBranchId: String): Boolean =
-        session.role == AccountRole.CENTRAL || session.branchId == requestedBranchId
+        requestedBranchId.isNotBlank() &&
+            (session.role == AccountRole.CENTRAL || session.branchId == requestedBranchId)
 
     fun requireBranchAccess(session: AuthenticatedSession, requestedBranchId: String) {
         require(canAccessBranch(session, requestedBranchId)) {
