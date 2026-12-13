@@ -102,13 +102,19 @@ footer{background:#0b1629;border-color:#d0b16b;color:var(--cream)}
 .footer-links a:hover{color:var(--gold2)}
 .copyright{border-color:#ffffff24;color:#c2c0b9}
 @media(max-width:680px){nav{background:#101d35;border-color:#d0b16b}nav a{border-color:#ffffff18}}
+/* PROFIL PELATIH */
+.coach-card{display:flex;align-items:center;gap:25px;max-width:760px;padding:30px;background:var(--navy);border:1px solid #d0b16b;box-shadow:0 14px 35px rgba(16,29,53,.1)}
+.coach-mark{width:88px;height:88px;flex:0 0 88px;border:1px solid var(--gold2);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font:900 30px 'Barlow Condensed';background:#1a2b49}
+.coach-card h3{font-size:30px;color:var(--cream);margin:6px 0}
+.coach-card p{font-size:13px;color:#e1dfd8;max-width:560px}
+@media(max-width:680px){.coach-card{align-items:flex-start;gap:16px;padding:20px}.coach-mark{width:64px;height:64px;flex-basis:64px;font-size:23px}.coach-card h3{font-size:25px}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav-wrap">
 <a class="brand" href="#beranda" aria-label="BMW Team Bangka Belitung"><div class="brand-mark">BMW</div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a>
 <button class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-expanded="false">☰</button>
-<nav id="mainNav"><a href="#profil">Profil</a><a href="#atlet">Atlet</a><a href="#pembinaan">Pembinaan</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a class="nav-cta" href="#kontak">Bergabung ↗</a></nav>
+<nav id="mainNav"><a href="#profil">Profil</a><a href="#atlet">Atlet</a><a href="#pelatih">Profil Pelatih</a><a href="#pembinaan">Pembinaan</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a class="nav-cta" href="#kontak">Bergabung ↗</a></nav>
 </div></header>
 <main>
 <section class="hero" id="beranda"><div class="wrap"><div class="hero-content">
@@ -131,6 +137,10 @@ footer{background:#0b1629;border-color:#d0b16b;color:var(--cream)}
 
 
 </div></div></section>
+<section class="light-section" id="pelatih"><div class="wrap">
+<div class="section-head reveal"><div><div class="section-tag">03 / Coaching team</div><h2>Profil para<br>pelatih kami.</h2></div><p>Kenali pelatih BMW Team Bangka Belitung, pengalaman pembinaan, dan cabang tempat mereka bertugas.</p></div>
+<div class="coach-card reveal"><div class="coach-mark">BMW</div><div><span class="section-tag">COACHING PROFILE</span><h3>Data profil pelatih</h3><p>Profil nama, foto, cabang, dan kualifikasi pelatih akan ditampilkan setelah data resmi pelatih dimasukkan. Tidak ada nama atau identitas pelatih yang dibuat-buat.</p></div></div>
+</div></section>
 <section id="pembinaan"><div class="wrap"><div class="section-head reveal"><div><div class="section-tag">03 / Development</div><h2>Proses membentuk<br>generasi tangguh.</h2></div><p>Pembinaan dikembangkan dengan memperhatikan kebutuhan, tahap perkembangan, dan tujuan setiap atlet.</p></div>
 <div class="feature-grid"><article class="feature reveal" data-num="01"><span class="num">FOCUS / 01</span><h3>Fisik & kebugaran</h3><p>Mengembangkan kebugaran, koordinasi, kelincahan, dan kesiapan tubuh melalui latihan yang terukur.</p></article><article class="feature reveal" data-num="02"><span class="num">FOCUS / 02</span><h3>Teknik & keterampilan</h3><p>Membangun dasar teknik pencak silat, ketepatan gerak, serta pemahaman aturan pertandingan.</p></article><article class="feature reveal" data-num="03"><span class="num">FOCUS / 03</span><h3>Mental & karakter</h3><p>Menanamkan disiplin, percaya diri, pengendalian diri, dan sikap sportif dalam setiap proses.</p></article></div>
 </div></section>
@@ -142,7 +152,7 @@ footer{background:#0b1629;border-color:#d0b16b;color:var(--cream)}
 </div></section>
 <section class="join" id="kontak"><div class="wrap join-inner"><div><div class="section-tag">06 / Be part of the team</div><h2>Mulai perjalananmu.<br><span>Tumbuh bersama BMW.</span></h2><p>Tertarik mengenal kegiatan dan program pembinaan BMW Team Bangka Belitung? Hubungi pengelola tim untuk memperoleh informasi lebih lanjut.</p></div><a class="btn btn-primary" href="https://www.instagram.com/" target="_blank" rel="noopener">Hubungi melalui Instagram ↗</a></div></section>
 </main>
-<footer><div class="wrap"><div class="footer-top"><div class="footer-brand">BMW TEAM<span>BANGKA BELITUNG · INDONESIA</span></div><div class="footer-links"><a href="#profil">Profil</a><a href="#atlet">Atlet</a><a href="#pembinaan">Pembinaan</a><a href="#prestasi">Prestasi</a><a href="#kontak">Kontak</a></div></div><div class="copyright"><span>© 2026 BMW Team Bangka Belitung. All rights reserved.</span><span>Built with discipline. Driven by achievement.</span></div><div style="margin-top:12px;font-size:9px;color:#9da6b5">Watermark peta: <a href="https://commons.wikimedia.org/wiki/File:Bangka_Belitung_blank.svg" target="_blank" rel="noopener" style="text-decoration:underline">Bangka Belitung blank.svg</a> · Wikimedia Commons · CC BY-SA 4.0</div></div></footer>
+<footer><div class="wrap"><div class="footer-top"><div class="footer-brand">BMW TEAM<span>BANGKA BELITUNG · INDONESIA</span></div><div class="footer-links"><a href="#profil">Profil</a><a href="#atlet">Atlet</a><a href="#pelatih">Profil Pelatih</a><a href="#pembinaan">Pembinaan</a><a href="#prestasi">Prestasi</a><a href="#kontak">Kontak</a></div></div><div class="copyright"><span>© 2026 BMW Team Bangka Belitung. All rights reserved.</span><span>Built with discipline. Driven by achievement.</span></div><div style="margin-top:12px;font-size:9px;color:#9da6b5">Watermark peta: <a href="https://commons.wikimedia.org/wiki/File:Bangka_Belitung_blank.svg" target="_blank" rel="noopener" style="text-decoration:underline">Bangka Belitung blank.svg</a> · Wikimedia Commons · CC BY-SA 4.0</div></div></footer>
 <script>
 const menuBtn=document.getElementById('menuBtn');const nav=document.getElementById('mainNav');
 menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));menuBtn.textContent=open?'×':'☰'});
