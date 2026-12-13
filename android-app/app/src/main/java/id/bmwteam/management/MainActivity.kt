@@ -98,7 +98,8 @@ private fun LoginScreen(
         Text("Manajemen anggota dan kegiatan", color = Muted, fontSize = 14.sp)
         Spacer(Modifier.height(34.dp))
 
-        Text("Masuk ke akun", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+        Text("Masuk ke mode pratinjau", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+        Text("Autentikasi server belum tersedia. Isian apa pun hanya membuka demo lokal.", color = Muted, fontSize = 11.sp)
         Spacer(Modifier.height(18.dp))
         OutlinedTextField(
             value = username, onValueChange = { username = it },
@@ -131,7 +132,7 @@ private fun LoginScreen(
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Navy)
-        ) { Text("MASUK", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        ) { Text("MASUK DEMO", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
         Spacer(Modifier.height(12.dp))
         Text("Pendaftaran Atlet dan Pelatih akan tersedia pada tahap autentikasi.", color = Muted, fontSize = 11.sp)
     }
