@@ -685,8 +685,12 @@ app.get("/attendance/sessions", authenticate, allowRoles("CENTRAL", "BRANCH", "C
   }
   const params = [];
   const where = [];
-  if (branchId) where.push("s.branch_id=$" + (params.push(branchId)));
-  if (req.user.role === "ATHLETE") where.push("s.is_active=TRUE");
+  if (req.user.role === "ATHLETE") {
+    where.push("(s.branch_id=$" + (params.push(branchId)) + " OR s.is_combined=TRUE)");
+    where.push("s.is_active=TRUE");
+  } else if (branchId) {
+    where.push("s.branch_id=$" + (params.push(branchId)));
+  }
   try {
     const result = await pool.query(`
       SELECT s.id, s.branch_id AS "branchId", b.name AS "branchName",
