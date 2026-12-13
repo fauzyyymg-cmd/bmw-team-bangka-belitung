@@ -988,6 +988,17 @@ a{transition-color:.2s}
   .athlete-grid>.athlete-card .athlete-branch{font-size:clamp(7px,1.7vw,9px)!important;padding-top:5px!important}
 }
 </style>
+<style id="bmw-athlete-filter-footer-anchor">
+/* Jaga footer tetap di bawah viewport saat hasil filter menyisakan sedikit kartu */
+#atlet{
+  box-sizing:border-box!important;
+  min-height:calc(100vh - 72px)!important;
+  min-height:calc(100svh - 72px)!important;
+}
+@media(min-width:681px){
+  #atlet{min-height:calc(100vh - 88px)!important;min-height:calc(100svh - 88px)!important}
+}
+</style>
 <style id="bmw-athlete-filter-sort">
 .athlete-filter-wrap{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 .athlete-filter-trigger{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:6px 12px;border:1px solid #c9a85d;border-radius:6px;background:#fff;color:#18324d;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
