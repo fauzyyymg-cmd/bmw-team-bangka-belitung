@@ -937,6 +937,57 @@ a{transition-color:.2s}
   .athlete-grid>.athlete-card .athlete-profile-link svg{width:11px!important;height:11px!important}
 }
 </style>
+<style id="bmw-athlete-card-name-branch-only">
+/* Kartu ringkas: hanya nama dan cabang; detail lainnya ada di profil */
+.athlete-grid>.athlete-card{
+  grid-template-rows:minmax(0,62fr) minmax(0,38fr)!important;
+}
+.athlete-grid>.athlete-card>.athlete-info{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:10px 8px!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  text-align:center!important;
+}
+.athlete-grid>.athlete-card .athlete-name{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  font-size:clamp(13px,1.35vw,19px)!important;
+  line-height:1.12!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+.athlete-grid>.athlete-card .athlete-name span{display:block!important;line-height:inherit!important}
+.athlete-grid>.athlete-card .athlete-branch{
+  display:block!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding-top:7px!important;
+  border-top:1px solid rgba(224,189,112,.42)!important;
+  color:#fffdf7!important;
+  font-size:clamp(9px,.85vw,11px)!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:680px){
+  .athlete-grid>.athlete-card{grid-template-rows:minmax(0,62fr) minmax(0,38fr)!important}
+  .athlete-grid>.athlete-card>.athlete-info{gap:6px!important;padding:7px 5px!important}
+  .athlete-grid>.athlete-card .athlete-name{font-size:clamp(11px,2.5vw,15px)!important;line-height:1.12!important}
+  .athlete-grid>.athlete-card .athlete-branch{font-size:clamp(7px,1.7vw,9px)!important;padding-top:5px!important}
+}
+</style>
 </head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
 <div class="athlete-grid"><article class="athlete-card reveal"><div class="athlete-photo"><img src="evano-keanu_jpg.jpg" alt="Evano Adhitama Keanu" loading="lazy"></div><div class="athlete-info"><small>TANDING · UNDER USIA DINI 1 PUTRA</small><h3>Evano Adhitama Keanu</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="m-fawas-annahari.jpg" alt="M Fawas Annahari" loading="lazy"></div><div class="athlete-info"><small>TANDING D · REMAJA PUTRA</small><h3>M Fawas Annahari</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="riski-fauzan_jpg.jpg" alt="Riski Fauzan" loading="lazy"></div><div class="athlete-info"><small>TANDING A · DEWASA PUTRA</small><h3>Riski Fauzan</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="haryo-gumilang.jpg" alt="Haryo Gumilang" loading="lazy"></div><div class="athlete-info"><small>TANDING C · DEWASA PUTRA</small><h3>Haryo Gumilang</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="ari-alihsan_jpg.png" alt="Ari Al Ihsan" loading="lazy"></div><div class="athlete-info"><small>TANDING D · DEWASA PUTRA</small><h3>Ari Al Ihsan</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="attoriq-akbar.png.jpg" alt="Attoriq Akbar" loading="lazy"></div><div class="athlete-info"><small>TANDING F · DEWASA PUTRA</small><h3>Attoriq Akbar</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="m-radhitia-adhi.jpg" alt="M Radhitia Adi Bagaskara" loading="lazy"></div><div class="athlete-info"><small>TANDING B · DEWASA PUTRA</small><h3>M Radhitia Adi Bagaskara</h3><p>BMW Team Bangka Belitung</p></div></article><article class="athlete-card reveal"><div class="athlete-photo"><img src="Nurhasanah.jpg" alt="Nurhasanah" loading="lazy"></div><div class="athlete-info"><small>TANDING A · DEWASA PUTRI</small><h3>Nurhasanah</h3><p>BMW Team Bangka Belitung</p></div></article>
@@ -987,16 +1038,13 @@ a{transition-color:.2s}
    const splitAt=Math.ceil(nameParts.length/2);
    if(name){name.className="athlete-name";name.innerHTML='<span>'+esc(nameParts.slice(0,splitAt).join(" "))+'</span><span>'+esc(nameParts.slice(splitAt).join(" "))+'</span>';}
    const oldCategory=info.querySelector("small");if(oldCategory)oldCategory.remove();
-   const categories=Array.isArray(r.categories)?r.categories:[r.category];
-   const categoryList=document.createElement("div");categoryList.className="athlete-category-list";
-   categories.filter(Boolean).forEach(value=>{const line=document.createElement("div");line.className="athlete-category";line.textContent=value;categoryList.appendChild(line);});
-   if(name)name.insertAdjacentElement("afterend",categoryList);else info.prepend(categoryList);
    const old=info.querySelector("p");if(old)old.remove();
+   const oldList=info.querySelector(".athlete-category-list");if(oldList)oldList.remove();
+   const oldStatus=info.querySelector(".athlete-status");if(oldStatus)oldStatus.remove();
+   const oldHint=info.querySelector(".athlete-profile-link");if(oldHint)oldHint.remove();
    const branchLine=document.createElement("div");branchLine.className="athlete-branch";
    const branchName=branches[r.branchKey||""]||"Belum dilengkapi";
    const branchText=document.createElement("span");branchText.textContent=branchName;branchLine.appendChild(branchText);info.appendChild(branchLine);
-   const status=document.createElement("span");status.className="athlete-status";status.textContent=r.status;info.appendChild(status);
-   const hint=document.createElement("div");hint.className="athlete-profile-link";hint.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.5 3.1-5.5 7-5.5s6.3 2 7 5.5"></path></svg><span>Lihat Profil</span>';info.appendChild(hint);
   }
   const open=()=>{
    const img=card.querySelector("img");
