@@ -11,7 +11,7 @@ This backend is a first server-side foundation for the native Android app. It is
 
 ## Local setup
 1. Create a PostgreSQL database.
-2. For a new database, run the schema: `psql "$DATABASE_URL" -f db/schema.sql`. For an existing database created from the earlier schema, apply the migration: `psql "$DATABASE_URL" -f db/migrations/002_athlete_activation_tokens.sql`.
+2. For a new database, run the schema: `psql "$DATABASE_URL" -f db/schema.sql`. For an existing database created from the earlier schema, apply migrations in order: `psql "$DATABASE_URL" -f db/migrations/002_athlete_activation_tokens.sql` then `psql "$DATABASE_URL" -f db/migrations/003_one_branch_admin_per_branch.sql`.
 3. Copy `.env.example` to `.env`; set a strong random `JWT_SECRET` (at least 32 characters), database URL and allowed CORS origin.
 4. Run `npm install`, then `npm start`.
 
@@ -33,7 +33,7 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 
 ## Important limitations
 - This API is not deployed and is not yet connected to the Android client.
-- The initial Central Admin account must be provisioned securely. Branches and Branch Admin accounts can only be created by an authenticated Central Admin. The database enforces at most one active Branch Admin per branch.
+- The initial Central Admin account must be provisioned securely. Branches and Branch Admin accounts can only be created by an authenticated Central Admin. The database enforces at most one Branch Admin account per branch.
 - After Central Admin final approval, the API creates a random one-time activation token (48-hour expiry); only its SHA-256 hash is stored. The raw token is returned once in the final-approval response for controlled manual delivery. Do not post it publicly or put it in logs. The applicant creates their username and password through `POST /registration/activate`; the Athlete account is created only in that transaction. WhatsApp/SMS delivery is not integrated yet. That activation and notification flow must be implemented before operational use.
 - Cash, dues, attendance, member profile, photo storage, QR check-in, push notifications, password reset, refresh/revocation and audit administration are not yet implemented here.
 - Use HTTPS, managed PostgreSQL backups, secret management, monitoring, and a production security review before real member data is stored.
