@@ -1,0 +1,312 @@
+require("dotenv").config();
+const crypto = require("node:crypto");
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { Pool } = require("pg");
+
+const app = express();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false });
+const PORT = Number(process.env.PORT || 8080);
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET wajib diisi dengan minimal 32 karakter.");
+}
+
+app.disable("x-powered-by");
+app.use(helmet());
+app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : false }));
+app.use(express.json({ limit: "32kb" }));
+app.use("/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
+app.use("/registration", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }));
+
+function fail(res, status, code, message) {
+  return res.status(status).json({ error: { code, message } });
+}
+
+function authenticate(req, res, next) {
+  const header = req.get("authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return fail(res, 401, "AUTH_REQUIRED", "Silakan masuk terlebih dahulu.");
+  try {
+    req.user = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+    next();
+  } catch {
+    return fail(res, 401, "INVALID_TOKEN", "Sesi tidak valid atau sudah kedaluwarsa.");
+  }
+}
+
+function allowRoles(...roles) {
+  return (req, res, next) => roles.includes(req.user.role)
+    ? next()
+    : fail(res, 403, "FORBIDDEN", "Akun tidak memiliki izin untuk tindakan ini.");
+}
+
+function validText(value, max = 120) {
+  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= max;
+}
+
+app.get("/health", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok", database: "connected" });
+  } catch {
+    fail(res, 503, "DATABASE_UNAVAILABLE", "Database pusat belum dapat dihubungi.");
+  }
+});
+
+app.post("/auth/login", async (req, res) => {
+  const { username, password } = req.body || {};
+  if (!validText(username, 80) || typeof password !== "string" || password.length < 1 || password.length > 200) {
+    return fail(res, 400, "INVALID_CREDENTIALS", "Username dan password wajib diisi.");
+  }
+  try {
+    const result = await pool.query(
+      "SELECT id, username, password_hash, display_name, role, branch_id, is_active FROM users WHERE lower(username)=lower($1) LIMIT 1",
+      [username.trim()]
+    );
+    const user = result.rows[0];
+    if (!user || !user.is_active || !(await bcrypt.compare(password, user.password_hash))) {
+      return fail(res, 401, "LOGIN_FAILED", "Username atau password salah.");
+    }
+    const token = jwt.sign(
+      { sub: user.id, role: user.role, branchId: user.branch_id },
+      JWT_SECRET,
+      { algorithm: "HS256", expiresIn: "8h", issuer: "bmw-team-api", audience: "bmw-team-app" }
+    );
+    return res.json({
+      accessToken: token,
+      expiresInSeconds: 28800,
+      user: { id: user.id, username: user.username, displayName: user.display_name, role: user.role, branchId: user.branch_id }
+    });
+  } catch (error) {
+    console.error("login_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Login belum dapat diproses.");
+  }
+});
+
+app.get("/registration/settings", async (_req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT s.is_open, s.public_url,
+        COALESCE(json_agg(json_build_object('id', b.id, 'code', b.code, 'name', b.name))
+          FILTER (WHERE b.id IS NOT NULL), '[]'::json) AS branches
+      FROM registration_settings s
+      LEFT JOIN registration_allowed_branches a ON TRUE
+      LEFT JOIN branches b ON b.id = a.branch_id AND b.is_active = TRUE
+      WHERE s.singleton = TRUE
+      GROUP BY s.singleton
+    `);
+    res.json(result.rows[0] || { is_open: false, public_url: null, branches: [] });
+  } catch (error) {
+    console.error("registration_settings_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Pengaturan pendaftaran belum dapat dimuat.");
+  }
+});
+
+app.put("/registration/settings", authenticate, allowRoles("CENTRAL"), async (req, res) => {
+  const { isOpen, allowedBranchIds, publicUrl } = req.body || {};
+  if (typeof isOpen !== "boolean" || !Array.isArray(allowedBranchIds) ||
+      allowedBranchIds.some(id => typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) ||
+      (publicUrl != null && (typeof publicUrl !== "string" || !publicUrl.startsWith("https://")))) {
+    return fail(res, 400, "INVALID_SETTINGS", "Pengaturan pendaftaran tidak valid.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const active = await client.query("SELECT id FROM branches WHERE id = ANY($1::uuid[]) AND is_active = TRUE", [allowedBranchIds]);
+    if (active.rowCount !== new Set(allowedBranchIds).size) {
+      await client.query("ROLLBACK");
+      return fail(res, 400, "INVALID_BRANCH", "Ada cabang yang tidak aktif atau tidak ditemukan.");
+    }
+    await client.query(
+      "UPDATE registration_settings SET is_open=$1, public_url=$2, updated_by=$3, updated_at=NOW() WHERE singleton=TRUE",
+      [isOpen, publicUrl || null, req.user.sub]
+    );
+    await client.query("DELETE FROM registration_allowed_branches");
+    if (allowedBranchIds.length) {
+      await client.query("INSERT INTO registration_allowed_branches(branch_id) SELECT unnest($1::uuid[])", [allowedBranchIds]);
+    }
+    await client.query("COMMIT");
+    res.json({ saved: true });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("registration_settings_update_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Pengaturan pendaftaran gagal disimpan.");
+  } finally {
+    client.release();
+  }
+});
+
+app.post("/registration/applications", async (req, res) => {
+  const { fullName, birthDate, whatsapp, selectedBranchId } = req.body || {};
+  if (!validText(fullName, 120) || !validText(whatsapp, 30) ||
+      typeof birthDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate) ||
+      typeof selectedBranchId !== "string" || !/^[0-9a-f-]{36}$/i.test(selectedBranchId)) {
+    return fail(res, 400, "INVALID_APPLICATION", "Data pendaftaran belum lengkap atau formatnya salah.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const gate = await client.query(`
+      SELECT s.is_open, b.id
+      FROM registration_settings s
+      JOIN registration_allowed_branches a ON TRUE
+      JOIN branches b ON b.id=a.branch_id AND b.is_active=TRUE
+      WHERE s.singleton=TRUE AND s.is_open=TRUE AND b.id=$1
+    `, [selectedBranchId]);
+    if (!gate.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 403, "REGISTRATION_CLOSED", "Pendaftaran tidak dibuka untuk cabang yang dipilih.");
+    }
+    const created = await client.query(`
+      INSERT INTO athlete_applications(full_name, birth_date, whatsapp, selected_branch_id)
+      VALUES ($1, $2::date, $3, $4)
+      RETURNING id, full_name AS "fullName", selected_branch_id AS "selectedBranchId", status, created_at AS "createdAt"
+    `, [fullName.trim(), birthDate, whatsapp.trim(), selectedBranchId]);
+    await client.query(
+      "INSERT INTO registration_audit(application_id, action, details) VALUES ($1, 'SUBMITTED', $2::jsonb)",
+      [created.rows[0].id, JSON.stringify({ source: "public_registration" })]
+    );
+    await client.query("COMMIT");
+    res.status(201).json(created.rows[0]);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("application_submit_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Pengajuan belum dapat disimpan.");
+  } finally {
+    client.release();
+  }
+});
+
+app.get("/registration/applications", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { status } = req.query;
+  const params = [];
+  let where = "";
+  if (req.user.role === "BRANCH") {
+    params.push(req.user.branchId);
+    where = "WHERE a.selected_branch_id=$1";
+  }
+  if (typeof status === "string" && ["WAITING_BRANCH", "WAITING_CENTRAL", "APPROVED", "REJECTED"].includes(status)) {
+    params.push(status);
+    where += where ? " AND a.status=$2" : "WHERE a.status=$1";
+  }
+  try {
+    const result = await pool.query(`
+      SELECT a.id, a.full_name AS "fullName", a.birth_date AS "birthDate",
+        a.whatsapp, a.selected_branch_id AS "selectedBranchId", b.name AS "branchName",
+        a.status, a.branch_approved_at AS "branchApprovedAt",
+        a.central_approved_at AS "centralApprovedAt", a.rejection_reason AS "rejectionReason",
+        a.created_at AS "createdAt"
+      FROM athlete_applications a JOIN branches b ON b.id=a.selected_branch_id
+      ${where} ORDER BY a.created_at ASC
+    `, params);
+    res.json({ applications: result.rows });
+  } catch (error) {
+    console.error("application_list_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Antrean pendaftaran belum dapat dimuat.");
+  }
+});
+
+app.post("/registration/applications/:id/approve", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const found = await client.query("SELECT * FROM athlete_applications WHERE id=$1 FOR UPDATE", [req.params.id]);
+    const application = found.rows[0];
+    if (!application) {
+      await client.query("ROLLBACK");
+      return fail(res, 404, "NOT_FOUND", "Pengajuan tidak ditemukan.");
+    }
+    if (req.user.role === "BRANCH") {
+      if (String(application.selected_branch_id) !== String(req.user.branchId) || application.status !== "WAITING_BRANCH") {
+        await client.query("ROLLBACK");
+        return fail(res, 403, "WRONG_STAGE", "Admin Cabang hanya dapat menyetujui antrean cabangnya pada tahap pertama.");
+      }
+      await client.query(
+        "UPDATE athlete_applications SET status='WAITING_CENTRAL', branch_approved_by=$1, branch_approved_at=NOW() WHERE id=$2",
+        [req.user.sub, application.id]
+      );
+    } else {
+      if (application.status !== "WAITING_CENTRAL" || !application.branch_approved_by || !application.branch_approved_at) {
+        await client.query("ROLLBACK");
+        return fail(res, 409, "BRANCH_APPROVAL_REQUIRED", "Persetujuan Admin Cabang wajib diselesaikan terlebih dahulu.");
+      }
+      await client.query(
+        "UPDATE athlete_applications SET status='APPROVED', central_approved_by=$1, central_approved_at=NOW() WHERE id=$2",
+        [req.user.sub, application.id]
+      );
+    }
+    await client.query(
+      "INSERT INTO registration_audit(application_id, actor_id, action) VALUES ($1, $2, $3)",
+      [application.id, req.user.sub, req.user.role === "BRANCH" ? "BRANCH_APPROVED" : "CENTRAL_APPROVED"]
+    );
+    const updated = await client.query("SELECT id, status, branch_approved_at AS \"branchApprovedAt\", central_approved_at AS \"centralApprovedAt\" FROM athlete_applications WHERE id=$1", [application.id]);
+    await client.query("COMMIT");
+    res.json(updated.rows[0]);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("application_approval_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Persetujuan belum dapat disimpan.");
+  } finally {
+    client.release();
+  }
+});
+
+app.post("/registration/applications/:id/reject", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const reason = req.body && req.body.reason;
+  if (!validText(reason, 500)) return fail(res, 400, "REASON_REQUIRED", "Alasan penolakan wajib diisi.");
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const found = await client.query("SELECT * FROM athlete_applications WHERE id=$1 FOR UPDATE", [req.params.id]);
+    const application = found.rows[0];
+    if (!application) {
+      await client.query("ROLLBACK");
+      return fail(res, 404, "NOT_FOUND", "Pengajuan tidak ditemukan.");
+    }
+    const isBranchStage = req.user.role === "BRANCH" &&
+      String(application.selected_branch_id) === String(req.user.branchId) &&
+      application.status === "WAITING_BRANCH";
+    const isCentralStage = req.user.role === "CENTRAL" && application.status === "WAITING_CENTRAL";
+    if (!isBranchStage && !isCentralStage) {
+      await client.query("ROLLBACK");
+      return fail(res, 403, "WRONG_STAGE", "Akun tidak berwenang menolak pengajuan pada tahap ini.");
+    }
+    await client.query(
+      "UPDATE athlete_applications SET status='REJECTED', rejected_by=$1, rejection_level=$2, rejection_reason=$3 WHERE id=$4",
+      [req.user.sub, req.user.role, reason.trim(), application.id]
+    );
+    await client.query(
+      "INSERT INTO registration_audit(application_id, actor_id, action, details) VALUES ($1, $2, 'REJECTED', $3::jsonb)",
+      [application.id, req.user.sub, JSON.stringify({ level: req.user.role, reason: reason.trim() })]
+    );
+    await client.query("COMMIT");
+    res.json({ id: application.id, status: "REJECTED" });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("application_rejection_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Penolakan belum dapat disimpan.");
+  } finally {
+    client.release();
+  }
+});
+
+app.use((error, _req, res, _next) => {
+  console.error("unhandled_api_error", error.message);
+  fail(res, 500, "INTERNAL_ERROR", "Terjadi kesalahan pada server.");
+});
+
+const server = app.listen(PORT, () => console.log(`BMW Team API listening on :${PORT}`));
+async function shutdown() {
+  server.close(async () => {
+    await pool.end();
+    process.exit(0);
+  });
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
