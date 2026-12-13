@@ -11,7 +11,7 @@ This backend is a first server-side foundation for the native Android app. It is
 
 ## Local setup
 1. Create a PostgreSQL database.
-2. For a new database, run the schema: `psql "$DATABASE_URL" -f db/schema.sql`. For an existing database created from the earlier schema, apply migrations in order: `psql "$DATABASE_URL" -f db/migrations/002_athlete_activation_tokens.sql` then `psql "$DATABASE_URL" -f db/migrations/003_one_branch_admin_per_branch.sql` and `psql "$DATABASE_URL" -f db/migrations/004_member_directory.sql`.
+2. For a new database, run the schema: `psql "$DATABASE_URL" -f db/schema.sql`. For an existing database created from the earlier schema, apply migrations in order: `psql "$DATABASE_URL" -f db/migrations/002_athlete_activation_tokens.sql` then `psql "$DATABASE_URL" -f db/migrations/003_one_branch_admin_per_branch.sql` and `psql "$DATABASE_URL" -f db/migrations/004_member_directory.sql`, then `psql "$DATABASE_URL" -f db/migrations/005_cash_and_dues.sql`.
 3. Copy `.env.example` to `.env`; set a strong random `JWT_SECRET` (at least 32 characters), database URL and allowed CORS origin.
 4. Run `npm install`, then `npm start`.
 
@@ -24,6 +24,9 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 - `PATCH /members/:id` — Central/Branch memperbarui biodata; Admin Cabang tetap dibatasi cabangnya.
 - `GET /members/me` — Atlet/Pelatih mengambil profil yang terhubung dengan akun login.
 - `PATCH /members/:id/status` — Central changes any member status; Branch Admin only within own branch.
+- `GET /finance/cash` and `POST /finance/cash` — laporan serta pencatatan pemasukan/pengeluaran per cabang.
+- `GET /finance/dues/settings` and `PUT /finance/dues/settings` — nominal iuran bulanan masing-masing cabang; tidak ada kas iuran pusat.
+- `GET /finance/dues`, `POST /finance/dues/charges`, and `POST /finance/dues/:id/payment` — tagihan bulanan, penyesuaian nominal per anggota dengan alasan, dan pembayaran tunai/transfer/e-wallet.
 - `GET /branches` — Central Admin sees all branches; Branch Admin sees only its own branch.
 - `POST /branches` — Central Admin creates a branch.
 - `PATCH /branches/:id` — Central Admin updates a branch name or active status; deactivated branches are removed from the registration allowlist and their users cannot log in.
