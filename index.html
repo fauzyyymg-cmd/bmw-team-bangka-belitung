@@ -109,6 +109,51 @@ footer{background:#0b1629;border-color:#d0b16b;color:var(--cream)}
 .coach-card p{font-size:13px;color:#e1dfd8;max-width:560px}
 @media(max-width:680px){.coach-card{align-items:flex-start;gap:16px;padding:20px}.coach-mark{width:64px;height:64px;flex-basis:64px;font-size:23px}.coach-card h3{font-size:25px}}
 
+
+/* PETA BANGKA BELITUNG — WATERMARK + HERO BERANDA */
+body:before{
+  content:"";
+  position:fixed;
+  inset:7% 4%;
+  z-index:0;
+  pointer-events:none;
+  background-image:url("peta-bangka-belitung-hijau-emas.png");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:min(72vw,850px) auto;
+  opacity:.075;
+  filter:saturate(.78);
+  mix-blend-mode:multiply;
+  transform:rotate(-2deg);
+}
+.hero{isolation:isolate}
+.hero:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  width:min(46vw,560px);
+  aspect-ratio:1/1;
+  right:3%;
+  top:50%;
+  transform:translateY(-50%);
+  pointer-events:none;
+  background-image:url("peta-bangka-belitung-hijau-emas.png");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  opacity:.24;
+  filter:drop-shadow(0 18px 34px rgba(0,0,0,.22));
+}
+.hero-content{z-index:2}
+.hero:after{z-index:1}
+@media(max-width:900px){
+  .hero:before{width:54vw;right:-5%;opacity:.19}
+}
+@media(max-width:680px){
+  body:before{inset:14% -12%;background-size:112vw auto;opacity:.055}
+  .hero:before{width:82vw;right:-23%;top:42%;opacity:.14}
+}
+
 </style>
 </head>
 <body>
