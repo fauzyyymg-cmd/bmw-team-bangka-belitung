@@ -1077,6 +1077,11 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
 .profile-history-item small{color:#788597;font-size:11px}
 .profile-history-medal{flex:none;color:#8a682b;font-size:11px;font-weight:700;white-space:nowrap}
 @media(max-width:480px){.profile-history-item{padding:10px;gap:8px}.profile-history-item strong{font-size:12px}.profile-history-medal{font-size:10px}}
+</style><style id="bmw-athlete-history-year">
+.profile-history-list{gap:15px}
+.profile-history-year{display:grid;gap:8px}
+.profile-history-year h4{margin:0;padding:0 0 7px;border-bottom:1px solid rgba(201,168,93,.5);color:#18324d;font-size:14px;font-weight:800;letter-spacing:.08em}
+.profile-history-year-items{display:grid;gap:8px}
 </style></head><body><header><div class="wrap nav-wrap"><a class="brand" href="index.html" aria-label="BMW Team Bangka Belitung"><div class="brand-mark"><img src="logo-bmw-v1.png" alt="Logo BMW Team Bangka Belitung"></div><div class="brand-name">BMW TEAM<span>BANGKA BELITUNG</span></div></a><button type="button" class="menu-btn" id="menuBtn" aria-label="Buka menu" aria-controls="mainNav" aria-expanded="false">☰</button><nav id="mainNav" aria-label="Navigasi utama"><a href="index.html">Beranda</a><a href="profil.html">Profil</a><a href="atlet.html">Atlet</a><a href="pelatih.html">Pelatih</a><a href="pembinaan.html">Pembinaan</a><a href="prestasi.html">Prestasi</a><a href="cabang.html">Cabang</a><a href="index.html#galeri">Dokumentasi</a><a class="nav-cta" href="index.html#kontak">Bergabung ↗</a></nav></div></header><main><section class="light-section" id="atlet"><div class="wrap">
 <div class="section-head reveal"><div><div class="section-tag">Athlete roster</div><h2>Kenali para<br>atlet kami.</h2></div><p>Profil atlet BMW Team Bangka Belitung. Informasi kategori dan rekam jejak akan dilengkapi berdasarkan data resmi tim.</p></div>
 <div class="athlete-filter-wrap">
@@ -1219,12 +1224,17 @@ footer .copyright{border-top:1px solid #ffffff12!important;padding-top:18px!impo
    const history=r.history||[];
     const historyBox=document.getElementById("profileHistory");
     const achievements=history.filter(item=>["Emas","Perak","Perunggu"].includes(item.medal));
-    const renderHistory=item=>'<article class="profile-history-item"><div><strong>'+esc(item.event)+'</strong><small>'+esc(item.year)+'</small></div>'+(item.medal?'<span class="profile-history-medal">'+(item.medal==="Emas"?"🥇":item.medal==="Perak"?"🥈":"🥉")+' '+esc(item.medal)+'</span>':'<span class="profile-history-medal">Diikuti</span>')+'</article>';
+    const renderHistory=item=>'<article class="profile-history-item"><div><strong>'+esc(item.event)+'</strong></div>'+(item.medal?'<span class="profile-history-medal">'+(item.medal==="Emas"?"🥇":item.medal==="Perak"?"🥈":"🥉")+' '+esc(item.medal)+'</span>':'<span class="profile-history-medal">Diikuti</span>')+'</article>';
+    const renderHistoryByYear=items=>{
+     const groups={};
+     items.forEach(item=>{const year=String(item.year||"Tahun tidak dicantumkan");(groups[year]||(groups[year]=[])).push(item);});
+     return Object.keys(groups).sort((a,b)=>{const na=Number(a),nb=Number(b);if(Number.isFinite(na)&&Number.isFinite(nb))return nb-na;return a.localeCompare(b,"id");}).map(year=>'<section class="profile-history-year"><h4>'+esc(year)+'</h4><div class="profile-history-year-items">'+groups[year].map(renderHistory).join("")+'</div></section>').join("");
+    };
     historyBox.className=history.length?"profile-history-list":"profile-empty";
-    historyBox.innerHTML=history.length?history.map(renderHistory).join(""):"Belum ada data kejuaraan yang diikuti.";
+    historyBox.innerHTML=history.length?renderHistoryByYear(history):"Belum ada data kejuaraan yang diikuti.";
     const achievementBox=document.getElementById("profileAchievements");
     achievementBox.className=achievements.length?"profile-history-list":"profile-empty";
-    achievementBox.innerHTML=achievements.length?achievements.map(renderHistory).join(""):"Belum ada prestasi kejuaraan yang dicatat.";
+    achievementBox.innerHTML=achievements.length?renderHistoryByYear(achievements):"Belum ada prestasi kejuaraan yang dicatat.";
     const medalCount={Emas:0,Perak:0,Perunggu:0};achievements.forEach(item=>{if(Object.prototype.hasOwnProperty.call(medalCount,item.medal))medalCount[item.medal]++;});
     document.querySelector(".profile-medal-grid").innerHTML=[["Emas","🥇"],["Perak","🥈"],["Perunggu","🥉"]].map(([label,icon])=>'<div class="profile-medal"><strong>'+medalCount[label]+'</strong><span>'+icon+' '+label+'</span></div>').join("");
     document.querySelector(".profile-disclaimer").textContent="Rekap medali dihitung dari riwayat prestasi individu yang tercatat.";
