@@ -23,3 +23,13 @@ Login yang tersedia juga masih kerangka UI lokal, bukan autentikasi nyata. Fitur
 
 ## Build
 Buka folder `android-app` melalui Android Studio dengan JDK 17, sinkronkan Gradle, lalu jalankan konfigurasi app. Unit test berada di `app/src/test`.
+
+
+## Batch implementation update
+- Added role-aware module screens for Attendance, Cash Ledger, Monthly Dues, and Members.
+- Attendance: authorized roles can create a local QR preview; Central Admin alone can mark a combined inter-branch session.
+- Cash: local-session income/expense entry, automatic balance calculation, and role-based management visibility (Central/Branch Admin only).
+- Dues: local-session monthly amount and paid/unpaid records, with outstanding calculation.
+- Members: registration hub remains available under the Members tab.
+- Added unit tests for cash calculations, branch scoping, dues arrears, and access rules.
+- IMPORTANT: these screens currently keep data in in-memory Compose state for demonstration. They are not yet connected to central persistence, login/authentication, camera scanning, public registration links, or cross-device synchronization. They must not be treated as production-ready records.
