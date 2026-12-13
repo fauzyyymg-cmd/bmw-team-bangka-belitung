@@ -90,6 +90,83 @@ app.post("/auth/login", async (req, res) => {
 });
 
 
+
+function validUsername(value) {
+  return typeof value === "string" && /^[a-zA-Z0-9._-]{3,80}$/.test(value.trim());
+}
+
+app.get("/branches", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  try {
+    const result = req.user.role === "CENTRAL"
+      ? await pool.query("SELECT id, code, name, is_active AS \"isActive\" FROM branches ORDER BY name")
+      : await pool.query("SELECT id, code, name, is_active AS \"isActive\" FROM branches WHERE id=$1", [req.user.branchId]);
+    res.json({ branches: result.rows });
+  } catch (error) {
+    console.error("branch_list_failed", error.message);
+    fail(res, 500, "INTERNAL_ERROR", "Data cabang belum dapat dimuat.");
+  }
+});
+
+app.post("/branches", authenticate, allowRoles("CENTRAL"), async (req, res) => {
+  const { code, name } = req.body || {};
+  if (typeof code !== "string" || !/^[A-Z0-9_-]{2,20}$/.test(code.trim().toUpperCase()) || !validText(name, 120)) {
+    return fail(res, 400, "INVALID_BRANCH", "Kode cabang (2–20 karakter) dan nama cabang wajib valid.");
+  }
+  try {
+    const result = await pool.query(
+      "INSERT INTO branches(code, name) VALUES ($1, $2) RETURNING id, code, name, is_active AS \"isActive\"",
+      [code.trim().toUpperCase(), name.trim()]
+    );
+    return res.status(201).json(result.rows[0]);
+  } catch (error) {
+    if (error.code === "23505") return fail(res, 409, "BRANCH_CODE_EXISTS", "Kode cabang sudah digunakan.");
+    console.error("branch_create_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Cabang belum dapat dibuat.");
+  }
+});
+
+app.post("/branches/:id/admin", authenticate, allowRoles("CENTRAL"), async (req, res) => {
+  const { username, displayName, password } = req.body || {};
+  if (!/^[0-9a-f-]{36}$/i.test(req.params.id) || !validUsername(username) ||
+      !validText(displayName, 120) || typeof password !== "string" || password.length < 12 || password.length > 200) {
+    return fail(res, 400, "INVALID_BRANCH_ADMIN", "Cabang, username, nama tampilan, dan password minimal 12 karakter wajib valid.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const branch = await client.query("SELECT id FROM branches WHERE id=$1 AND is_active=TRUE FOR UPDATE", [req.params.id]);
+    if (!branch.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 404, "BRANCH_NOT_FOUND", "Cabang aktif tidak ditemukan.");
+    }
+    const duplicate = await client.query("SELECT 1 FROM users WHERE lower(username)=lower($1) LIMIT 1", [username.trim()]);
+    if (duplicate.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 409, "USERNAME_TAKEN", "Username sudah digunakan.");
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
+    const created = await client.query(
+      `INSERT INTO users(username, password_hash, display_name, role, branch_id)
+       VALUES ($1, $2, $3, 'BRANCH', $4)
+       RETURNING id, username, display_name AS "displayName", role, branch_id AS "branchId"`,
+      [username.trim(), passwordHash, displayName.trim(), req.params.id]
+    );
+    await client.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'BRANCH_ADMIN_CREATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ branchId: req.params.id, adminUserId: created.rows[0].id, username: created.rows[0].username })]
+    );
+    await client.query("COMMIT");
+    return res.status(201).json({ admin: created.rows[0] });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    if (error.code === "23505") return fail(res, 409, "BRANCH_ADMIN_EXISTS", "Cabang ini sudah memiliki Admin Cabang.");
+    console.error("branch_admin_create_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Akun Admin Cabang belum dapat dibuat.");
+  } finally {
+    client.release();
+  }
+});
+
 app.post("/registration/activate", async (req, res) => {
   const { activationToken, username, password } = req.body || {};
   if (!isValidActivationInput({ activationToken, username, password })) {
