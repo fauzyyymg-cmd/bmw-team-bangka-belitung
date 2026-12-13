@@ -4,9 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
@@ -22,8 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.bmwteam.management.registration.AthleteRegistrationHub
+import id.bmwteam.management.data.AccountRole
+import id.bmwteam.management.data.AuthenticatedSession
+import id.bmwteam.management.data.BmwApiClient
+import id.bmwteam.management.data.RemoteAuthRepository
+import id.bmwteam.management.data.RepositoryResult
 import id.bmwteam.management.operations.OperationsHub
+import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF17283F)
 private val Gold = Color(0xFFC7A96B)
@@ -32,7 +35,10 @@ private val Ink = Color(0xFF202833)
 private val Muted = Color(0xFF78818C)
 
 private enum class UserRole(val title: String) {
-    CENTRAL("Admin Pusat"), BRANCH("Admin Cabang"), COACH("Pelatih"), ATHLETE("Anggota / Atlet")
+    CENTRAL("Admin Pusat"),
+    BRANCH("Admin Cabang"),
+    COACH("Pelatih"),
+    ATHLETE("Atlet")
 }
 
 private enum class MainTab(val title: String) {
@@ -48,8 +54,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun BMWApp() {
-    var loggedIn by remember { mutableStateOf(false) }
-    var selectedRole by remember { mutableStateOf(UserRole.ATHLETE) }
+    val api = remember { BmwApiClient(BuildConfig.BMW_API_BASE_URL) }
+    val authRepository = remember(api) { RemoteAuthRepository(api) }
+    var session by remember { mutableStateOf<AuthenticatedSession?>(null) }
     var selectedTab by remember { mutableStateOf(MainTab.ATTENDANCE) }
 
     MaterialTheme(
@@ -61,32 +68,48 @@ private fun BMWApp() {
         )
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = Paper) {
-            if (!loggedIn) {
+            val activeSession = session
+            if (activeSession == null) {
                 LoginScreen(
-                    role = selectedRole,
-                    onRoleChange = { selectedRole = it },
-                    onLogin = { loggedIn = true }
+                    serverConfigured = api.isConfigured,
+                    onLogin = { username, password ->
+                        authRepository.signIn(username, password.toCharArray())
+                    },
+                    onAuthenticated = { session = it }
                 )
             } else {
                 MainShell(
-                    role = selectedRole,
+                    role = activeSession.role.toUiRole(),
                     tab = selectedTab,
                     onTabChange = { selectedTab = it },
-                    onLogout = { loggedIn = false }
+                    onLogout = {
+                        session = null
+                        selectedTab = MainTab.ATTENDANCE
+                    }
                 )
             }
         }
     }
 }
 
+private fun AccountRole.toUiRole(): UserRole = when (this) {
+    AccountRole.CENTRAL -> UserRole.CENTRAL
+    AccountRole.BRANCH -> UserRole.BRANCH
+    AccountRole.COACH -> UserRole.COACH
+    AccountRole.ATHLETE -> UserRole.ATHLETE
+}
+
 @Composable
 private fun LoginScreen(
-    role: UserRole,
-    onRoleChange: (UserRole) -> Unit,
-    onLogin: () -> Unit
+    serverConfigured: Boolean,
+    onLogin: suspend (String, String) -> RepositoryResult<AuthenticatedSession>,
+    onAuthenticated: (AuthenticatedSession) -> Unit
 ) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 26.dp),
@@ -98,43 +121,78 @@ private fun LoginScreen(
         Text("Manajemen anggota dan kegiatan", color = Muted, fontSize = 14.sp)
         Spacer(Modifier.height(34.dp))
 
-        Text("Masuk ke mode pratinjau", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
-        Text("Autentikasi server belum tersedia. Isian apa pun hanya membuka demo lokal.", color = Muted, fontSize = 11.sp)
+        Text("Masuk ke akun", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (serverConfigured) "Gunakan username dan password akun BMW Team."
+            else "Server pusat belum dikonfigurasi. Login belum dapat digunakan.",
+            color = Muted,
+            fontSize = 12.sp,
+            lineHeight = 18.sp
+        )
         Spacer(Modifier.height(18.dp))
         OutlinedTextField(
-            value = username, onValueChange = { username = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Username") },
-            singleLine = true, shape = RoundedCornerShape(12.dp)
+            value = username,
+            onValueChange = { username = it; message = null },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Username") },
+            singleLine = true,
+            enabled = !loading,
+            shape = RoundedCornerShape(12.dp)
         )
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
-            value = password, onValueChange = { password = it },
-            modifier = Modifier.fillMaxWidth(), label = { Text("Password") },
-            singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            value = password,
+            onValueChange = { password = it; message = null },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Password") },
+            singleLine = true,
+            enabled = !loading,
+            visualTransformation = PasswordVisualTransformation(),
             shape = RoundedCornerShape(12.dp)
         )
-        Spacer(Modifier.height(18.dp))
-        Text("Jenis akun", color = Muted, fontSize = 12.sp)
-        Spacer(Modifier.height(8.dp))
-        UserRole.values().forEach { item ->
-            Row(
-                Modifier.fillMaxWidth().clickable { onRoleChange(item) }.padding(vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RadioButton(selected = role == item, onClick = { onRoleChange(item) }, colors = RadioButtonDefaults.colors(selectedColor = Navy))
-                Text(item.title, color = Ink, fontSize = 14.sp)
-            }
+        if (message != null) {
+            Spacer(Modifier.height(10.dp))
+            Text(message.orEmpty(), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
         Button(
-            onClick = onLogin,
-            enabled = username.isNotBlank() && password.isNotBlank(),
+            onClick = {
+                scope.launch {
+                    loading = true
+                    message = null
+                    when (val result = onLogin(username.trim(), password)) {
+                        is RepositoryResult.Success -> {
+                            password = ""
+                            onAuthenticated(result.value)
+                        }
+                        is RepositoryResult.Failure -> message = result.message
+                    }
+                    loading = false
+                }
+            },
+            enabled = serverConfigured && !loading && username.isNotBlank() && password.isNotBlank(),
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Navy)
-        ) { Text("MASUK DEMO", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    color = Color.White,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text("MASUK", fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+            }
+        }
         Spacer(Modifier.height(12.dp))
-        Text("Pendaftaran Atlet dan Pelatih akan tersedia pada tahap autentikasi.", color = Muted, fontSize = 11.sp)
+        Text(
+            "Jenis akun dan hak akses ditentukan oleh server pusat.",
+            color = Muted,
+            fontSize = 11.sp,
+            lineHeight = 17.sp
+        )
     }
 }
 
@@ -179,42 +237,18 @@ private fun MainShell(
                             )
                         },
                         label = { Text(item.title, fontSize = 10.sp) },
-                        colors = NavigationBarItemDefaults.colors(selectedIconColor = Navy, selectedTextColor = Navy, indicatorColor = Gold.copy(alpha = .22f))
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Navy,
+                            selectedTextColor = Navy,
+                            indicatorColor = Gold.copy(alpha = .22f)
+                        )
                     )
                 }
             }
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            when (tab) {
-                else -> OperationsHub(role.name, tab.title)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SimpleSection(title: String, description: String) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(top = 24.dp, bottom = 24.dp)
-    ) {
-        item {
-            Text(title, color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(7.dp))
-            Text(description, color = Muted, fontSize = 14.sp, lineHeight = 21.sp)
-            Spacer(Modifier.height(24.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text("Tahap fondasi aplikasi", color = Navy, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text("Kerangka navigasi dan tampilan awal sudah disiapkan. Fitur operasional akan dihubungkan ke database terpusat pada tahap berikutnya.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp)
-                }
-            }
+            OperationsHub(role.name, tab.title)
         }
     }
 }
