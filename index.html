@@ -195,6 +195,21 @@ body:before{
 @media(max-width:680px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-photo{min-height:150px}.gallery-photo:first-child{grid-column:span 2;grid-row:auto;min-height:230px}.gallery-photo span{left:11px;bottom:11px}.gallery-photo b{font-size:19px}.gallery-photo small{font-size:8px}}
 
 
+/* EVENT GALLERY — ONE CHAMPIONSHIP PER CARD */
+.event-gallery-card{grid-column:1/-1;min-width:0;padding:18px;background:linear-gradient(135deg,#1a2b49,#101d35);border:1px solid #d0b16b;box-shadow:0 14px 34px rgba(0,0,0,.18);overflow:hidden}
+.event-gallery-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:15px}
+.event-gallery-heading h3{font:700 clamp(19px,2.6vw,28px)/1.1 'Barlow Condensed';letter-spacing:.035em;color:#f0d99f}
+.event-gallery-heading span{flex:0 0 auto;padding:5px 11px;border:1px solid #e0bd70;color:#e0bd70;font:11px 'Space Mono';letter-spacing:.1em}
+.event-gallery-window{overflow:hidden}
+.event-gallery-track{display:flex;width:max-content;gap:12px;animation:eventGalleryMove 28s linear infinite}
+.event-gallery-card:hover .event-gallery-track{animation-play-state:paused}
+.event-gallery-track a{display:block;flex:0 0 clamp(190px,28vw,320px);height:clamp(135px,19vw,215px);overflow:hidden;border:1px solid rgba(224,189,112,.45)}
+.event-gallery-track img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.event-gallery-track a:hover img{transform:scale(1.05)}
+@keyframes eventGalleryMove{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 6px))}}
+@media(max-width:680px){.event-gallery-card{padding:13px}.event-gallery-heading{align-items:flex-start}.event-gallery-heading h3{font-size:20px}.event-gallery-track{gap:9px;animation-duration:22s}.event-gallery-track a{flex-basis:72vw;height:48vw}}
+@media(prefers-reduced-motion:reduce){.event-gallery-track{animation:none;flex-wrap:wrap;width:100%}.event-gallery-track a{flex:1 1 220px}}
+
 /* HEADER LOGO — DISPLAY THE OFFICIAL PNG WITHOUT DECORATIVE COLOR EFFECTS */
 header .brand-mark{
   width:56px!important;height:56px!important;flex:0 0 56px!important;
@@ -253,9 +268,16 @@ header .brand-mark img{
 </div></section>
 <section id="galeri"><div class="wrap"><div class="section-head reveal"><div><div class="section-tag">06 / Moments</div><h2>Dokumentasi<br>perjalanan tim.</h2></div><p>Galeri latihan, kejuaraan, kebersamaan, dan kegiatan BMW Team Bangka Belitung.</p></div>
 <div class="gallery-grid">
-<a class="gallery-photo reveal" href="bbpsc.jpg" target="_blank" rel="noopener"><img src="bbpsc.jpg" alt="Dokumentasi BBPSC" loading="lazy"><span><b>BBPSC</b><small>Dokumentasi kegiatan</small></span></a>
-<a class="gallery-photo reveal" href="bbpsc3.jpg" target="_blank" rel="noopener"><img src="bbpsc3.jpg" alt="Dokumentasi BBPSC" loading="lazy"><span><b>BBPSC</b><small>Momen kegiatan</small></span></a>
-<a class="gallery-photo reveal" href="bbpsc4.jpg" target="_blank" rel="noopener"><img src="bbpsc4.jpg" alt="Dokumentasi BBPSC" loading="lazy"><span><b>BBPSC</b><small>Perjalanan tim</small></span></a>
+<article class="event-gallery-card reveal" aria-label="Bangka Belitung Pencak Silat Championship 2025">
+<div class="event-gallery-heading"><h3>BANGKA BELITUNG PENCAK SILAT CHAMPIONSHIP</h3><span>2025</span></div>
+<div class="event-gallery-window"><div class="event-gallery-track">
+<a href="bbpsc.jpg" target="_blank" rel="noopener"><img src="bbpsc.jpg" alt="Bangka Belitung Pencak Silat Championship 2025" loading="lazy"></a>
+<a href="bbpsc3.jpg" target="_blank" rel="noopener"><img src="bbpsc3.jpg" alt="Bangka Belitung Pencak Silat Championship 2025" loading="lazy"></a>
+<a href="bbpsc4.jpg" target="_blank" rel="noopener"><img src="bbpsc4.jpg" alt="Bangka Belitung Pencak Silat Championship 2025" loading="lazy"></a>
+<a href="bbpsc.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc.jpg" alt="" loading="lazy"></a>
+<a href="bbpsc3.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc3.jpg" alt="" loading="lazy"></a>
+<a href="bbpsc4.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc4.jpg" alt="" loading="lazy"></a>
+</div></div></article>
 <a class="gallery-photo reveal" href="bpsc.jpg" target="_blank" rel="noopener"><img src="bpsc.jpg" alt="Dokumentasi BPSC" loading="lazy"><span><b>BPSC</b><small>Dokumentasi kegiatan</small></span></a>
 <a class="gallery-photo reveal" href="ipsi-cup-bateng.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng.jpg" alt="Dokumentasi IPSI Cup Bateng" loading="lazy"><span><b>IPSI CUP BATENG</b><small>Suasana kejuaraan</small></span></a>
 <a class="gallery-photo reveal" href="ipsi-cup-bateng2.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng2.jpg" alt="Dokumentasi IPSI Cup Bateng" loading="lazy"><span><b>IPSI CUP BATENG</b><small>Momen pertandingan</small></span></a>
