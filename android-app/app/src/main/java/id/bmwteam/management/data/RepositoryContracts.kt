@@ -3,6 +3,7 @@ package id.bmwteam.management.data
 import id.bmwteam.management.operations.CashEntry
 import id.bmwteam.management.operations.DuesRecord
 import id.bmwteam.management.registration.AthleteApplication
+import id.bmwteam.management.registration.RegistrationLinkSettings
 
 enum class AccountRole { CENTRAL, BRANCH, COACH, ATHLETE }
 
@@ -58,6 +59,11 @@ interface AttendanceRepository {
     suspend fun listSessions(session: AuthenticatedSession, branchId: String?): RepositoryResult<List<StoredAttendance>>
     suspend fun createSession(session: AuthenticatedSession, attendance: StoredAttendance): RepositoryResult<StoredAttendance>
     suspend fun recordCheckIn(session: AuthenticatedSession, qrPayload: String): RepositoryResult<Unit>
+}
+
+interface RegistrationSettingsRepository {
+    suspend fun getSettings(session: AuthenticatedSession): RepositoryResult<RegistrationLinkSettings>
+    suspend fun updateSettings(session: AuthenticatedSession, settings: RegistrationLinkSettings): RepositoryResult<RegistrationLinkSettings>
 }
 
 interface RegistrationRepository {
