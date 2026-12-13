@@ -26,10 +26,11 @@ Create the initial Central Admin using the one-time provisioning command. Set `I
 - `GET /registration/applications` — authenticated Central Admin sees all; Branch Admin is restricted to their own branch.
 - `POST /registration/applications/:id/approve` — Branch Admin performs first approval; Central Admin performs final approval.
 - `POST /registration/applications/:id/reject` — authorized reviewer rejects with mandatory reason.
+- `POST /registration/activate` — exchanges a one-time activation token for an Athlete account; requires a new username and password (minimum 12 characters).
 
 ## Important limitations
 - This API is not deployed and is not yet connected to the Android client.
 - The initial Central Admin account must be provisioned securely; no public account-creation endpoint exists.
-- Final approval records eligibility (`APPROVED`) but does not yet create/login-enable an athlete account or issue an activation credential. That activation and notification flow must be implemented before operational use.
+- After Central Admin final approval, the API creates a random one-time activation token (48-hour expiry); only its SHA-256 hash is stored. The raw token is returned once in the final-approval response for controlled manual delivery. Do not post it publicly or put it in logs. The applicant creates their username and password through `POST /registration/activate`; the Athlete account is created only in that transaction. WhatsApp/SMS delivery is not integrated yet. That activation and notification flow must be implemented before operational use.
 - Cash, dues, attendance, member profile, photo storage, QR check-in, push notifications, password reset, refresh/revocation and audit administration are not yet implemented here.
 - Use HTTPS, managed PostgreSQL backups, secret management, monitoring, and a production security review before real member data is stored.
