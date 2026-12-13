@@ -7,7 +7,7 @@ function canReadMemberDirectory(role) {
 
 function memberQueryScope({ role, branchId, userId, requestedBranchId }) {
   if (!canReadMemberDirectory(role)) return { allowed: false, reason: "ROLE_FORBIDDEN" };
-  if (role === "ATHLETE") return { allowed: Boolean(userId), userId };
+  if (role === "ATHLETE") return userId ? { allowed: true, userId } : { allowed: false, reason: "ACCOUNT_LINK_REQUIRED" };
   if (role === "BRANCH" || role === "COACH") {
     return branchId ? { allowed: true, branchId } : { allowed: false, reason: "BRANCH_REQUIRED" };
   }
