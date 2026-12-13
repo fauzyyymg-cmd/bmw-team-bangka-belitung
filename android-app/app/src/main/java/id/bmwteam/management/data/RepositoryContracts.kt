@@ -61,7 +61,9 @@ interface AttendanceRepository {
 }
 
 interface RegistrationRepository {
+    suspend fun listPending(session: AuthenticatedSession, branchId: String?): RepositoryResult<List<AthleteApplication>>
     suspend fun submit(application: AthleteApplication): RepositoryResult<AthleteApplication>
+    suspend fun updateRegistrationAvailability(session: AuthenticatedSession, availability: RegistrationAvailability): RepositoryResult<RegistrationAvailability>
     suspend fun approveByBranch(session: AuthenticatedSession, applicationId: String): RepositoryResult<AthleteApplication>
     suspend fun approveByCentral(session: AuthenticatedSession, applicationId: String): RepositoryResult<AthleteApplication>
     suspend fun reject(session: AuthenticatedSession, applicationId: String, reason: String): RepositoryResult<AthleteApplication>
