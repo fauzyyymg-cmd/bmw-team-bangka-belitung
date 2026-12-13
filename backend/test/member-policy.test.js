@@ -19,7 +19,7 @@ test("Branch Admin and Coach are confined to their own branch", () => {
 
 test("Athlete scope is limited to the linked account", () => {
   assert.deepEqual(memberQueryScope({ role: "ATHLETE", userId: "user-1", requestedBranchId: "branch-a" }), { allowed: true, userId: "user-1" });
-  assert.deepEqual(memberQueryScope({ role: "ATHLETE" }), { allowed: false, reason: "ROLE_FORBIDDEN" });
+  assert.deepEqual(memberQueryScope({ role: "ATHLETE" }), { allowed: false, reason: "ACCOUNT_LINK_REQUIRED" });
 });
 
 test("Only Central and Branch can manage member records", () => {
