@@ -1,0 +1,56 @@
+package id.bmwteam.management.data
+
+import id.bmwteam.management.operations.CashEntry
+import id.bmwteam.management.operations.DuesRecord
+import id.bmwteam.management.registration.AthleteApplication
+
+enum class AccountRole { CENTRAL, BRANCH, COACH, ATHLETE }
+
+data class AuthenticatedSession(
+    val userId: String,
+    val displayName: String,
+    val role: AccountRole,
+    val branchId: String?,
+    val accessToken: String,
+    val expiresAtEpochSeconds: Long
+) {
+    init {
+        require(userId.isNotBlank())
+        require(displayName.isNotBlank())
+        require(accessToken.isNotBlank())
+        require(role == AccountRole.CENTRAL || !branchId.isNullOrBlank()) {
+            "Akun cabang, pelatih, dan anggota harus memiliki cabang."
+        }
+    }
+}
+
+sealed interface RepositoryResult<out T> {
+    data class Success<T>(val value: T) : RepositoryResult<T>
+    data class Failure(val code: String, val message: String) : RepositoryResult<Nothing>
+}
+
+/**
+ * Remote implementations must validate the token and branch scope on the server.
+ * Never trust branchId, role, or reviewerId supplied by an untrusted client.
+ */
+interface AuthRepository {
+    suspend fun signIn(username: String, password: CharArray): RepositoryResult<AuthenticatedSession>
+    suspend fun signOut()
+}
+
+interface CashRepository {
+    suspend fun listEntries(session: AuthenticatedSession, year: Int?, month: Int?): RepositoryResult<List<CashEntry>>
+    suspend fun addEntry(session: AuthenticatedSession, entry: CashEntry): RepositoryResult<CashEntry>
+}
+
+interface DuesRepository {
+    suspend fun listRecords(session: AuthenticatedSession, year: Int, month: Int): RepositoryResult<List<DuesRecord>>
+    suspend fun recordPayment(session: AuthenticatedSession, record: DuesRecord, method: String): RepositoryResult<DuesRecord>
+}
+
+interface RegistrationRepository {
+    suspend fun submit(application: AthleteApplication): RepositoryResult<AthleteApplication>
+    suspend fun approveByBranch(session: AuthenticatedSession, applicationId: String): RepositoryResult<AthleteApplication>
+    suspend fun approveByCentral(session: AuthenticatedSession, applicationId: String): RepositoryResult<AthleteApplication>
+    suspend fun reject(session: AuthenticatedSession, applicationId: String, reason: String): RepositoryResult<AthleteApplication>
+}
