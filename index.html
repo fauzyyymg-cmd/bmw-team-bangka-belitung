@@ -209,6 +209,9 @@ body:before{
 @keyframes eventGalleryMove{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 6px))}}
 @media(max-width:680px){.event-gallery-card{padding:13px}.event-gallery-heading{align-items:flex-start}.event-gallery-heading h3{font-size:20px}.event-gallery-track{gap:9px;animation-duration:22s}.event-gallery-track a{flex-basis:72vw;height:48vw}}
 @media(prefers-reduced-motion:reduce){.event-gallery-track{animation:none;flex-wrap:wrap;width:100%}.event-gallery-track a{flex:1 1 220px}}
+.event-gallery-track-single{animation:none;width:100%}
+.event-gallery-track-single a{flex-basis:clamp(190px,28vw,320px)}
+
 
 /* HEADER LOGO — DISPLAY THE OFFICIAL PNG WITHOUT DECORATIVE COLOR EFFECTS */
 header .brand-mark{
@@ -278,7 +281,11 @@ header .brand-mark img{
 <a href="bbpsc3.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc3.jpg" alt="" loading="lazy"></a>
 <a href="bbpsc4.jpg" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="bbpsc4.jpg" alt="" loading="lazy"></a>
 </div></div></article>
-<a class="gallery-photo reveal" href="bpsc.jpg" target="_blank" rel="noopener"><img src="bpsc.jpg" alt="Dokumentasi BPSC" loading="lazy"><span><b>BPSC</b><small>Dokumentasi kegiatan</small></span></a>
+<article class="event-gallery-card reveal" aria-label="Bangka Pencak Silat Championship 2025">
+<div class="event-gallery-heading"><h3>BANGKA PENCAK SILAT CHAMPIONSHIP</h3><span>2025</span></div>
+<div class="event-gallery-window"><div class="event-gallery-track event-gallery-track-single">
+<a href="bpsc.jpg" target="_blank" rel="noopener"><img src="bpsc.jpg" alt="Bangka Pencak Silat Championship 2025" loading="lazy"></a>
+</div></div></article>
 <a class="gallery-photo reveal" href="ipsi-cup-bateng.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng.jpg" alt="Dokumentasi IPSI Cup Bateng" loading="lazy"><span><b>IPSI CUP BATENG</b><small>Suasana kejuaraan</small></span></a>
 <a class="gallery-photo reveal" href="ipsi-cup-bateng2.jpg" target="_blank" rel="noopener"><img src="ipsi-cup-bateng2.jpg" alt="Dokumentasi IPSI Cup Bateng" loading="lazy"><span><b>IPSI CUP BATENG</b><small>Momen pertandingan</small></span></a>
 <a class="gallery-photo reveal" href="kejurkot-pkp.jpg" target="_blank" rel="noopener"><img src="kejurkot-pkp.jpg" alt="Dokumentasi Kejurkot PKP" loading="lazy"><span><b>KEJURKOT PKP</b><small>Dokumentasi kejuaraan</small></span></a>
