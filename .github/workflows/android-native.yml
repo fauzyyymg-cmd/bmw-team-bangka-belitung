@@ -13,6 +13,10 @@ on:
       - ".github/workflows/android-native.yml"
   workflow_dispatch:
 
+concurrency:
+  group: android-native-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
