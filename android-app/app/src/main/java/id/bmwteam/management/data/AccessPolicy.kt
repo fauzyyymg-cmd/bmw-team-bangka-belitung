@@ -31,4 +31,13 @@ object AccessPolicy {
             "Akun tidak memiliki akses ke cabang tersebut."
         }
     }
+
+    fun isSessionActive(session: AuthenticatedSession, nowEpochSeconds: Long): Boolean =
+        session.accessToken.isNotBlank() && session.expiresAtEpochSeconds > nowEpochSeconds
+
+    fun requireActiveSession(session: AuthenticatedSession, nowEpochSeconds: Long) {
+        require(isSessionActive(session, nowEpochSeconds)) {
+            "Sesi telah berakhir. Silakan masuk kembali."
+        }
+    }
 }
