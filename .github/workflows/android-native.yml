@@ -34,4 +34,19 @@ jobs:
           gradle-version: "8.9"
       - name: Build debug APK and run unit tests
         working-directory: android-app
-        run: gradle --no-daemon assembleDebug testDebugUnitTest
+        shell: bash
+        run: |
+          set +e
+          for attempt in 1 2 3; do
+            echo "Build attempt ${attempt}/3"
+            gradle --no-daemon --max-workers=2 assembleDebug testDebugUnitTest
+            result=$?
+            if [ "$result" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed; waiting 45 seconds before retry (helps transient Maven rate limits)."
+              sleep 45
+            fi
+          done
+          exit "$result"
