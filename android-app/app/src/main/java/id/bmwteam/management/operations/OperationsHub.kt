@@ -33,7 +33,7 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  OutlinedTextField(branch,{branch=it},Modifier.fillMaxWidth(),label={Text("Cabang / lokasi")},singleLine=true)
  if(role=="CENTRAL")Row(verticalAlignment=Alignment.CenterVertically){Checkbox(combined,{combined=it});Text("Latihan gabungan antar cabang")}
  Button(onClick={qr=makeQr("BMWATT|"+System.currentTimeMillis()+"|"+branch+"|"+combined)},enabled=title.isNotBlank()&&branch.isNotBlank(),modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=N)){Text("BUAT QR ABSENSI")}
- qr?.let{Image(it.asImageBitmap(),null,Modifier.size(210.dp).align(Alignment.CenterHorizontally));Text("QR lokal untuk pratinjau. Scan kamera, validasi akun, dan pencatatan server belum aktif.",color=M,fontSize=11.sp)}
+ qr?.let{Image(it.asImageBitmap(),null,Modifier.size(210.dp));Text("QR lokal untuk pratinjau. Scan kamera, validasi akun, dan pencatatan server belum aktif.",color=M,fontSize=11.sp)}
  }else item{Panel("Mode anggota","Pemindaian QR dan riwayat kehadiran pribadi akan diaktifkan saat integrasi kamera dan server.")}
  item{Text("Admin Pusat dapat membuat absensi lintas cabang; Admin Cabang dan Pelatih mengikuti kewenangannya.",color=M,fontSize=11.sp)}
  }}
@@ -73,13 +73,7 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  if(rows.isEmpty())item{Text("Belum ada data iuran pada sesi ini.",color=M)}
  items(rows.reversed(),key={it.memberId}){r->Panel(r.memberName,r.branchId+" • "+r.month+"/"+r.year+" • "+if(r.status==DuesStatus.PAID)"LUNAS" else "BELUM BAYAR")}
  }}
-@Composable private fun Members(role:String){
- LazyColumn(Modifier.fillMaxSize().background(P).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
- item{Text("Anggota",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Direktori dan pendaftaran anggota.",color=M)}
- item{Panel("Lingkup akses",when(role){"CENTRAL"->"Admin Pusat: seluruh cabang.";"BRANCH"->"Admin Cabang: cabang sendiri.";"COACH"->"Pelatih: data sesuai penugasan.";else->"Anggota: profil sendiri."})}
- item{Panel("Pendaftaran atlet","Pendaftaran dan persetujuan dua tahap tersedia di bawah. Data pengajuan saat ini masih prototipe lokal.")}
- item{id.bmwteam.management.registration.AthleteRegistrationHub(role)}
- }}
+@Composable private fun Members(role:String) { id.bmwteam.management.registration.AthleteRegistrationHub(role) }
 @Composable private fun Panel(title:String,detail:String){
  Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(14.dp),modifier=Modifier.fillMaxWidth()){Column(Modifier.padding(15.dp)){Text(title,color=N,fontWeight=FontWeight.SemiBold);Spacer(Modifier.height(5.dp));Text(detail,color=M,fontSize=12.sp,lineHeight=18.sp)}}
 }
