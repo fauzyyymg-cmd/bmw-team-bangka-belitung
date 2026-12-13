@@ -487,6 +487,118 @@ app.post("/registration/applications/:id/reject", authenticate, allowRoles("CENT
   }
 });
 
+
+function validUuid(value) {
+  return typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
+}
+
+app.get("/members", authenticate, allowRoles("CENTRAL", "BRANCH", "COACH", "ATHLETE"), async (req, res) => {
+  const { branchId, category, active } = req.query;
+  if (category !== undefined && !["ATHLETE", "COACH", "STAFF"].includes(category)) {
+    return fail(res, 400, "INVALID_CATEGORY", "Kategori anggota tidak valid.");
+  }
+  if (active !== undefined && !["true", "false"].includes(active)) {
+    return fail(res, 400, "INVALID_STATUS", "Filter status anggota tidak valid.");
+  }
+  const params = [];
+  const where = [];
+  if (req.user.role === "ATHLETE") {
+    where.push("m.user_id=$" + (params.push(req.user.sub)));
+  } else if (req.user.role === "BRANCH" || req.user.role === "COACH") {
+    where.push("m.branch_id=$" + (params.push(req.user.branchId)));
+  } else if (branchId !== undefined) {
+    if (!validUuid(branchId)) return fail(res, 400, "INVALID_BRANCH", "ID cabang tidak valid.");
+    where.push("m.branch_id=$" + (params.push(branchId)));
+  }
+  if (category) where.push("m.category=$" + (params.push(category)));
+  if (active !== undefined) where.push("m.is_active=$" + (params.push(active === "true")));
+  try {
+    const result = await pool.query(`
+      SELECT m.id, m.user_id AS "userId", m.full_name AS "fullName",
+        m.birth_date AS "birthDate", m.whatsapp, m.branch_id AS "branchId",
+        b.name AS "branchName", m.category, m.gender, m.joined_year AS "joinedYear",
+        m.competition_category AS "competitionCategory", m.photo_url AS "photoUrl",
+        m.is_active AS "isActive", m.created_at AS "createdAt"
+      FROM members m JOIN branches b ON b.id=m.branch_id
+      ${where.length ? "WHERE " + where.join(" AND ") : ""}
+      ORDER BY m.full_name ASC
+    `, params);
+    return res.json({ members: result.rows });
+  } catch (error) {
+    console.error("member_list_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Data anggota belum dapat dimuat.");
+  }
+});
+
+app.post("/members", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { fullName, birthDate, whatsapp, branchId, category, gender, joinedYear, competitionCategory, photoUrl } = req.body || {};
+  const effectiveBranchId = req.user.role === "BRANCH" ? req.user.branchId : branchId;
+  if (!validText(fullName, 120) || !validText(whatsapp, 30) ||
+      typeof birthDate !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate) ||
+      !validUuid(effectiveBranchId) || !["ATHLETE", "COACH", "STAFF"].includes(category) ||
+      (gender != null && !["MALE", "FEMALE"].includes(gender)) ||
+      (joinedYear != null && (!Number.isInteger(joinedYear) || joinedYear < 1950 || joinedYear > new Date().getFullYear())) ||
+      (competitionCategory != null && (typeof competitionCategory !== "string" || competitionCategory.length > 80)) ||
+      (photoUrl != null && (typeof photoUrl !== "string" || !photoUrl.startsWith("https://") || photoUrl.length > 1000))) {
+    return fail(res, 400, "INVALID_MEMBER", "Data anggota belum lengkap atau formatnya tidak valid.");
+  }
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const branch = await client.query("SELECT id FROM branches WHERE id=$1 AND is_active=TRUE FOR SHARE", [effectiveBranchId]);
+    if (!branch.rowCount) {
+      await client.query("ROLLBACK");
+      return fail(res, 400, "INVALID_BRANCH", "Cabang tidak aktif atau tidak ditemukan.");
+    }
+    const created = await client.query(`
+      INSERT INTO members(full_name, birth_date, whatsapp, branch_id, category, gender, joined_year, competition_category, photo_url)
+      VALUES ($1, $2::date, $3, $4, $5, $6, $7, $8, $9)
+      RETURNING id, full_name AS "fullName", birth_date AS "birthDate", whatsapp,
+        branch_id AS "branchId", category, gender, joined_year AS "joinedYear",
+        competition_category AS "competitionCategory", photo_url AS "photoUrl",
+        is_active AS "isActive", created_at AS "createdAt"
+    `, [fullName.trim(), birthDate, whatsapp.trim(), effectiveBranchId, category, gender || null, joinedYear ?? null, competitionCategory?.trim() || null, photoUrl || null]);
+    await client.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'MEMBER_CREATED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ memberId: created.rows[0].id, branchId: effectiveBranchId, category })]
+    );
+    await client.query("COMMIT");
+    return res.status(201).json({ member: created.rows[0] });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("member_create_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Data anggota belum dapat disimpan.");
+  } finally {
+    client.release();
+  }
+});
+
+app.patch("/members/:id/status", authenticate, allowRoles("CENTRAL", "BRANCH"), async (req, res) => {
+  const { isActive } = req.body || {};
+  if (!validUuid(req.params.id) || typeof isActive !== "boolean") {
+    return fail(res, 400, "INVALID_MEMBER_STATUS", "ID anggota atau status tidak valid.");
+  }
+  try {
+    const params = req.user.role === "CENTRAL"
+      ? [isActive, req.params.id]
+      : [isActive, req.params.id, req.user.branchId];
+    const result = await pool.query(
+      `UPDATE members SET is_active=$1 WHERE id=$2 ${req.user.role === "BRANCH" ? "AND branch_id=$3" : ""}
+       RETURNING id, is_active AS "isActive", branch_id AS "branchId"`,
+      params
+    );
+    if (!result.rowCount) return fail(res, 404, "MEMBER_NOT_FOUND", "Anggota tidak ditemukan pada cabang yang dapat diakses.");
+    await pool.query(
+      "INSERT INTO registration_audit(actor_id, action, details) VALUES ($1, 'MEMBER_STATUS_CHANGED', $2::jsonb)",
+      [req.user.sub, JSON.stringify({ memberId: req.params.id, isActive })]
+    );
+    return res.json({ member: result.rows[0] });
+  } catch (error) {
+    console.error("member_status_update_failed", error.message);
+    return fail(res, 500, "INTERNAL_ERROR", "Status anggota belum dapat diperbarui.");
+  }
+});
+
 app.use((error, _req, res, _next) => {
   console.error("unhandled_api_error", error.message);
   fail(res, 500, "INTERNAL_ERROR", "Terjadi kesalahan pada server.");
