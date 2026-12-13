@@ -7,6 +7,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { Pool } = require("pg");
 const { createActivationToken, hashActivationToken, isValidActivationInput } = require("./activation");
+const { resolveFinanceBranchScope, getDuesStatus, canRecordPayment, isDuesAdjustmentValid } = require("./finance-policy");
 
 const app = express();
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : false });
@@ -849,7 +850,7 @@ app.post("/finance/dues/charges", authenticate, allowRoles("CENTRAL", "BRANCH"),
     const rate = await client.query("SELECT monthly_amount FROM branch_dues_settings WHERE branch_id=$1", [branchId]);
     const standardAmount = Number(rate.rows[0]?.monthly_amount ?? 0);
     const amountDue = amount ?? standardAmount;
-    if (amount !== undefined && amount !== standardAmount && !validText(adjustmentReason, 300)) {
+    if (!isDuesAdjustmentValid(standardAmount, amount, adjustmentReason)) {
       await client.query("ROLLBACK");
       return fail(res, 400, "ADJUSTMENT_REASON_REQUIRED", "Alasan penyesuaian iuran wajib diisi.");
     }
@@ -894,7 +895,7 @@ app.post("/finance/dues/:id/payment", authenticate, allowRoles("CENTRAL", "BRANC
       await client.query("ROLLBACK");
       return fail(res, 404, "DUES_NOT_FOUND", "Tagihan tidak ditemukan pada cabang yang dapat diakses.");
     }
-    if (Number(due.amount_paid) + amount > Number(due.amount_due)) {
+    if (!canRecordPayment(due.amount_due, due.amount_paid, amount)) {
       await client.query("ROLLBACK");
       return fail(res, 409, "OVERPAYMENT", "Pembayaran melebihi sisa tagihan.");
     }
