@@ -9,30 +9,28 @@ class RemoteAuthRepository(private val api: BmwApiClient) : AuthRepository {
         password: CharArray
     ): RepositoryResult<AuthenticatedSession> {
         if (username.isBlank() || password.isEmpty()) {
-            password.fill('\u0000')
+            password.fill('\\u0000')
             return RepositoryResult.Failure("INVALID_CREDENTIALS", "Username dan password wajib diisi.")
         }
 
         val passwordText = String(password)
-        password.fill('\u0000')
-        val response = api.post(
+        password.fill('\\u0000')
+        val result = api.post(
             "auth/login",
             JSONObject().put("username", username.trim()).put("password", passwordText)
         )
-        if (response is RepositoryResult.Failure) {
-            return RepositoryResult.Failure(response.code, response.message)
+
+        val body = when (result) {
+            is RepositoryResult.Success<*> -> result.value as? JSONObject
+                ?: return RepositoryResult.Failure("INVALID_SERVER_RESPONSE", "Format login dari server tidak valid.")
+            is RepositoryResult.Failure -> return RepositoryResult.Failure(result.code, result.message)
         }
 
         return try {
-            val body = response.value
             val user = body.getJSONObject("user")
-            val role = when (user.getString("role")) {
-                "CENTRAL" -> AccountRole.CENTRAL
-                "BRANCH" -> AccountRole.BRANCH
-                "COACH" -> AccountRole.COACH
-                "ATHLETE" -> AccountRole.ATHLETE
-                else -> return RepositoryResult.Failure("UNKNOWN_ROLE", "Peran akun tidak dikenali.")
-            }
+            val roleName = user.getString("role")
+            val role = parseRole(roleName)
+                ?: return RepositoryResult.Failure("UNKNOWN_ROLE", "Peran akun tidak dikenali.")
             val expiresIn = body.optLong("expiresInSeconds", 0L)
             if (expiresIn <= 0L) {
                 return RepositoryResult.Failure("INVALID_SERVER_RESPONSE", "Masa berlaku sesi server tidak valid.")
@@ -50,6 +48,14 @@ class RemoteAuthRepository(private val api: BmwApiClient) : AuthRepository {
         } catch (_: Exception) {
             RepositoryResult.Failure("INVALID_SERVER_RESPONSE", "Data login dari server tidak lengkap.")
         }
+    }
+
+    private fun parseRole(value: String): AccountRole? = when (value) {
+        "CENTRAL" -> AccountRole.CENTRAL
+        "BRANCH" -> AccountRole.BRANCH
+        "COACH" -> AccountRole.COACH
+        "ATHLETE" -> AccountRole.ATHLETE
+        else -> null
     }
 
     override suspend fun signOut() {
