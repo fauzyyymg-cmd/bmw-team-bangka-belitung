@@ -45,6 +45,12 @@ class BmwApiClient(
         bearerToken: String
     ): RepositoryResult<JSONObject> = execute("PATCH", path, payload, bearerToken)
 
+    suspend fun putAuthenticated(
+        path: String,
+        payload: JSONObject,
+        bearerToken: String
+    ): RepositoryResult<JSONObject> = execute("PUT", path, payload, bearerToken)
+
     private suspend fun execute(
         method: String,
         path: String,
@@ -73,6 +79,7 @@ class BmwApiClient(
                 "GET" -> builder.get()
                 "POST" -> builder.post(body ?: "{}".toRequestBody(JSON_MEDIA_TYPE))
                 "PATCH" -> builder.patch(body ?: "{}".toRequestBody(JSON_MEDIA_TYPE))
+                "PUT" -> builder.put(body ?: "{}".toRequestBody(JSON_MEDIA_TYPE))
                 else -> return@withContext RepositoryResult.Failure("INVALID_METHOD", "Metode API tidak didukung.")
             }
 
