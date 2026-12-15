@@ -27,7 +27,8 @@ data class AthleteApplication(
     val rejectionLevel: ReviewerLevel? = null,
     val rejectionReason: String? = null,
     val birthDate: String = "",
-    val whatsapp: String = ""
+    val whatsapp: String = "",
+    val branchName: String = ""
 ) {
     val accountCanBeActivated: Boolean
         get() = status == ApprovalStatus.APPROVED &&
