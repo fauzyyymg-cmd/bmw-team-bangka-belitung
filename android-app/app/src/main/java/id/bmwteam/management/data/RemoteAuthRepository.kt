@@ -19,7 +19,9 @@ class RemoteAuthRepository(private val api: BmwApiClient) : AuthRepository {
             "auth/login",
             JSONObject().put("username", username.trim()).put("password", passwordText)
         )
-        if (response !is RepositoryResult.Success) return response
+        if (response is RepositoryResult.Failure) {
+            return RepositoryResult.Failure(response.code, response.message)
+        }
 
         return try {
             val body = response.value
