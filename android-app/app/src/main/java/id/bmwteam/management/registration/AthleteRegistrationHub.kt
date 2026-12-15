@@ -180,7 +180,7 @@ fun AthleteRegistrationHub(role: String) {
                         Spacer(Modifier.height(16.dp))
                         OutlinedTextField(applicantName, { applicantName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nama lengkap") }, singleLine = true)
                         Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(applicantBirth, { applicantBirth = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Tanggal lahir (DD-MM-YYYY)") }, singleLine = true)
+                        OutlinedTextField(applicantBirth, { applicantBirth = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Tanggal lahir (YYYY-MM-DD)") }, singleLine = true)
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(applicantPhone, { applicantPhone = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Nomor WhatsApp") }, singleLine = true)
                         Spacer(Modifier.height(10.dp))
