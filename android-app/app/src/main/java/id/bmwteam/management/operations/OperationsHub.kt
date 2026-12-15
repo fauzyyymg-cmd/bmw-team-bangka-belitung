@@ -97,8 +97,8 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
 @Composable private fun Members(role:String,branchScope:String?){
  val ctx=LocalContext.current;val db=remember(ctx){AppDatabase(ctx.applicationContext)};val scope=rememberCoroutineScope()
  val manage=role=="CENTRAL"||role=="BRANCH";val rows=remember{mutableStateListOf<StoredMember>()}
- var name by remember{mutableStateOf("")};var birth by remember{mutableStateOf("")};var phone by remember{mutableStateOf("")};var branch by remember{mutableStateOf("Bangka")};var category by remember{mutableStateOf("ATLET")}
- LaunchedEffect(db,role){val data=withContext(Dispatchers.IO){if(role=="BRANCH")db.getMembers("Bangka") else db.getMembers()};rows.clear();rows.addAll(data)}
+ var name by remember{mutableStateOf("")};var birth by remember{mutableStateOf("")};var phone by remember{mutableStateOf("")};var branch by remember(branchScope){mutableStateOf(branchScope ?: "Bangka")};var category by remember{mutableStateOf("ATLET")}
+ LaunchedEffect(db,role,branchScope){val data=withContext(Dispatchers.IO){db.getMembers(branchScope)};rows.clear();rows.addAll(data)}
  LazyColumn(Modifier.fillMaxSize().background(P).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),contentPadding=PaddingValues(bottom=20.dp)){
  item{Text("Anggota",fontSize=25.sp,fontWeight=FontWeight.Bold,color=I);Text("Direktori anggota tersimpan lokal.",color=M)}
  if(manage)item{
@@ -106,7 +106,7 @@ private val N=Color(0xFF17283F);private val P=Color(0xFFF6F3EC);private val I=Co
  OutlinedTextField(name,{name=it},Modifier.fillMaxWidth(),label={Text("Nama lengkap")},singleLine=true)
  OutlinedTextField(birth,{birth=it},Modifier.fillMaxWidth(),label={Text("Tanggal lahir")},singleLine=true)
  OutlinedTextField(phone,{phone=it},Modifier.fillMaxWidth(),label={Text("Nomor WhatsApp")},singleLine=true)
- OutlinedTextField(branch,{branch=it},Modifier.fillMaxWidth(),label={Text("Cabang")},singleLine=true)
+ OutlinedTextField(branch,{if(branchScope==null)branch=it},Modifier.fillMaxWidth(),label={Text("Cabang")},singleLine=true,readOnly=branchScope!=null)
  Text("Kategori anggota",color=M,fontSize=12.sp)
  Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){FilterChip(category=="ATLET",{category="ATLET"},label={Text("Atlet")});FilterChip(category=="PELATIH",{category="PELATIH"},label={Text("Pelatih")});FilterChip(category=="PENGURUS",{category="PENGURUS"},label={Text("Pengurus")})}
  Button(onClick={val item=StoredMember(UUID.randomUUID().toString(),name.trim(),birth.trim(),phone.trim(),branch.trim(),category,true,System.currentTimeMillis());scope.launch{withContext(Dispatchers.IO){db.insertMember(item)};rows.add(item);rows.sortBy{it.fullName.lowercase()};name="";birth="";phone=""}},enabled=name.isNotBlank()&&birth.isNotBlank()&&branch.isNotBlank(),modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=N)){Text("SIMPAN ANGGOTA")}
