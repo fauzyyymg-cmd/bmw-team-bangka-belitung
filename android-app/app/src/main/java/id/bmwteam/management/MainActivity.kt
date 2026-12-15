@@ -79,6 +79,7 @@ private fun BMWApp() {
                 )
             } else {
                 MainShell(
+                    session = activeSession,
                     role = activeSession.role.toUiRole(),
                     tab = selectedTab,
                     onTabChange = { selectedTab = it },
@@ -198,6 +199,7 @@ private fun LoginScreen(
 
 @Composable
 private fun MainShell(
+    session: AuthenticatedSession,
     role: UserRole,
     tab: MainTab,
     onTabChange: (MainTab) -> Unit,
@@ -248,7 +250,7 @@ private fun MainShell(
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            OperationsHub(role.name, tab.title)
+            OperationsHub(role.name, tab.title, session.branchId)
         }
     }
 }
