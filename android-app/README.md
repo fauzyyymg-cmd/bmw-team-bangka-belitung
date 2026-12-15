@@ -46,6 +46,10 @@ Buka folder `android-app` melalui Android Studio dengan JDK 17, sinkronkan Gradl
 - Member directory entries can be created and status-toggled in the local prototype. Branch scoping is not secure until the signed-in branch is supplied by a server-authenticated session.
 
 
+## Android Gradle module configuration
+
+The app module uses Android Gradle Plugin 8.7.3, Kotlin 2.0.21, JDK 17, compile SDK 35, and minimum SDK 26. Compose, Material 3, coroutines, OkHttp, and BuildConfig generation are declared in `app/build.gradle.kts`. The app module Gradle file was repaired in the latest source commit because it previously contained Kotlin HTTP-client source instead of a Gradle build script. A successful Android build has not yet been run in this environment.
+
 ## Central API configuration
 
 The Android client reads its central API URL from the Gradle property `BMW_API_BASE_URL`.
