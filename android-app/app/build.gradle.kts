@@ -1,98 +1,57 @@
-package id.bmwteam.management.data
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
+val bmwApiBaseUrl = providers.gradleProperty("BMW_API_BASE_URL").orElse("").get()
 
-/** HTTP client for the central BMW API. All remote calls run off the main thread. */
-class BmwApiClient(
-    private val baseUrl: String,
-    private val connectTimeoutMs: Int = 10_000,
-    private val readTimeoutMs: Int = 15_000
-) {
-    val isConfigured: Boolean
-        get() = runCatching {
-            val url = URL(baseUrl.trim())
-            url.protocol.equals("https", ignoreCase = true) && !url.host.isNullOrBlank()
-        }.getOrDefault(false)
+android {
+    namespace = "id.bmwteam.management"
+    compileSdk = 35
 
-    suspend fun get(
-        path: String,
-        bearerToken: String
-    ): RepositoryResult<JSONObject> = execute("GET", path, null, bearerToken)
-
-    suspend fun post(
-        path: String,
-        payload: JSONObject
-    ): RepositoryResult<JSONObject> = execute("POST", path, payload, null)
-
-    suspend fun postAuthenticated(
-        path: String,
-        payload: JSONObject,
-        bearerToken: String
-    ): RepositoryResult<JSONObject> = execute("POST", path, payload, bearerToken)
-
-    private suspend fun execute(
-        method: String,
-        path: String,
-        payload: JSONObject?,
-        bearerToken: String?
-    ): RepositoryResult<JSONObject> = withContext(Dispatchers.IO) {
-        if (!isConfigured) {
-            return@withContext RepositoryResult.Failure(
-                "SERVER_NOT_CONFIGURED",
-                "Alamat server pusat belum dikonfigurasi."
-            )
-        }
-        if (path.contains("://") || path.contains("..")) {
-            return@withContext RepositoryResult.Failure(
-                "INVALID_API_PATH",
-                "Alamat endpoint tidak valid."
-            )
-        }
-        try {
-            val connection = URL(baseUrl.trim().trimEnd('/') + "/" + path.trimStart('/'))
-                .openConnection() as HttpURLConnection
-            try {
-                connection.requestMethod = method
-                connection.connectTimeout = connectTimeoutMs
-                connection.readTimeout = readTimeoutMs
-                connection.setRequestProperty("Accept", "application/json")
-                if (payload != null) {
-                    connection.doOutput = true
-                    connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    connection.outputStream.use {
-                        it.write(payload.toString().toByteArray(Charsets.UTF_8))
-                    }
-                }
-                if (!bearerToken.isNullOrBlank()) {
-                    connection.setRequestProperty("Authorization", "Bearer $bearerToken")
-                }
-
-                val status = connection.responseCode
-                val stream = if (status in 200..299) connection.inputStream else connection.errorStream
-                val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
-                val body = if (text.isBlank()) JSONObject() else JSONObject(text)
-                if (status in 200..299) {
-                    RepositoryResult.Success(body)
-                } else {
-                    val error = body.optJSONObject("error")
-                    RepositoryResult.Failure(
-                        error?.optString("code")?.takeIf { it.isNotBlank() } ?: "HTTP_" + status,
-                        error?.optString("message")?.takeIf { it.isNotBlank() }
-                            ?: "Permintaan ke server gagal."
-                    )
-                }
-            } finally {
-                connection.disconnect()
-            }
-        } catch (_: Exception) {
-            RepositoryResult.Failure(
-                "NETWORK_ERROR",
-                "Server tidak dapat dihubungi. Periksa koneksi dan alamat server."
-            )
-        }
+    defaultConfig {
+        applicationId = "id.bmwteam.management"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "BMW_API_BASE_URL", "\"$bmwApiBaseUrl\"")
     }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.12.01"))
+    implementation("androidx.activity:activity-compose:1.10.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
 }
